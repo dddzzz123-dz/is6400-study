@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="bi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IS6400 · Business Data Analytics</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='6' y='6' width='88' height='88' fill='%23DDDDDD' stroke='%23000' stroke-width='6'/><text x='50' y='62' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='34' fill='%23000'>6400</text></svg>" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="styles.css?v=20261208_os9" />
+</head>
+<body>
+  <!-- CLASSIC MAC OS 9 DESKTOP -->
+  <div class="mac-desktop">
+
+    <!-- TOP MAC OS 9 PLATINUM MENU BAR -->
+    <header class="mac-menubar" role="menubar">
+      <div class="mm-left">
+        <button class="mm-brand-btn" onclick="switchTab('lectures'); selectChapter('MAP');" title="IS6400 课程目录">IS6400</button>
+
+        <!-- PRIMARY 4 CONCISE VIEWS -->
+        <nav class="mm-nav">
+          <button class="mm-item active" data-tab="lectures" onclick="switchTab('lectures')">讲义</button>
+          <button class="mm-item" data-tab="codex" onclick="switchTab('codex')">公式 &amp; 代码</button>
+          <button class="mm-item" data-tab="drills" onclick="switchTab('drills')">题库 (<span id="hdr-drill-stat">0/32</span>)</button>
+          <button class="mm-item" data-tab="exams" onclick="switchTab('exams')">真题</button>
+        </nav>
+      </div>
+
+      <div class="mm-right">
+        <div class="mac-seg" title="中英显示切换">
+          <button class="mac-seg-btn active" data-lang-btn="bi" onclick="setLang('bi')">双语</button>
+          <button class="mac-seg-btn" data-lang-btn="en" onclick="setLang('en')">EN</button>
+          <button class="mac-seg-btn" data-lang-btn="zh" onclick="setLang('zh')">中</button>
+        </div>
+
+        <div class="mac-seg" title="字号缩放">
+          <button class="mac-seg-btn" onclick="stepFont(-1)">A-</button>
+          <button class="mac-seg-btn" id="fs-indicator" onclick="resetFont()">100%</button>
+          <button class="mac-seg-btn" onclick="stepFont(1)">A+</button>
+        </div>
+
+        <button class="mac-bevel-btn sm" id="fs-toggle-btn" onclick="toggleFullScreen()" title="全屏 (Esc 退出)">全屏</button>
+
+        <button class="mac-bevel-btn sm" onclick="toggleDrawer()" title="笔记">
+          笔记 (<span id="notes-count">0</span>)
+        </button>
+
+        <div class="mac-seg" title="全局进度存档与读档（含讲义完成度、题库记录、真题作答与笔记）">
+          <button class="mac-seg-btn" onclick="exportProgress()">存档</button>
+          <button class="mac-seg-btn" onclick="document.getElementById('import-file').click()">读档</button>
+        </div>
+
+        <div class="drop-wrap">
+          <button class="mac-bevel-btn sm" onclick="toggleBackupMenu(event)">更多 ▾</button>
+          <div class="mac-menu-popup" id="backup-menu">
+            <button class="mp-item" onclick="exportProgress()">存档 · 导出全部进度 (.json)</button>
+            <button class="mp-item" onclick="document.getElementById('import-file').click()">读档 · 导入进度文件 (.json)</button>
+            <div class="mp-sep"></div>
+            <button class="mp-item" onclick="exportMistakesMd()">导出错题本 (.md)</button>
+            <div class="mp-sep"></div>
+            <button class="mp-item danger" onclick="resetProgress()">重置全部进度…</button>
+          </div>
+        </div>
+        <input type="file" id="import-file" accept=".json" hidden onchange="importProgress(event)" />
+
+        <span class="mm-clock" id="mac-clock">12:00</span>
+      </div>
+    </header>
+
+    <!-- MAIN PLATINUM DOCUMENT WINDOW -->
+    <div class="mac-workspace">
+      <div class="mac-window" id="main-window">
+
+        <!-- AUTHENTIC MAC OS 9 PINSTRIPE TITLE BAR -->
+        <div class="mac-titlebar">
+          <button class="mac-box close-box" onclick="switchTab('lectures'); selectChapter('MAP');" title="课程目录"></button>
+          <div class="mac-stripes"></div>
+          <div class="mac-win-title">
+            <span id="win-title-text">IS6400 · 讲义</span>
+          </div>
+          <div class="mac-stripes"></div>
+          <button class="mac-box zoom-box" onclick="toggleFullScreen()" title="全屏 / 还原"></button>
+        </div>
+
+        <!-- =======================================================
+             VIEW 1 · 讲义 (DIRECTORY + CHAPTERS + INLINE CALCULATORS)
+             ======================================================= -->
+        <section class="mac-pane active" id="pane-lectures">
+          <div class="finder-split">
+            <!-- Left Finder List -->
+            <aside class="finder-sidebar" id="lec-rail">
+              <div class="finder-col-hdr">
+                <span>目录</span>
+                <span id="lec-done-stat">0/10</span>
+              </div>
+              <div class="finder-list" id="lec-list"></div>
+            </aside>
+
+            <!-- Right Stack Card Area -->
+            <div class="stack-main">
+              <div class="mac-toolbar">
+                <div class="tb-group">
+                  <button class="mac-bevel-btn sm" onclick="toggleRail()">目录</button>
+                  <button class="mac-bevel-btn sm" onclick="stepChapter(-1)">◀</button>
+                  <button class="mac-bevel-btn sm" onclick="stepChapter(1)">▶</button>
+                </div>
+                <div class="tb-crumb" id="lec-crumb-text">课程目录</div>
+                <div class="tb-group" id="lec-chapter-actions">
+                  <button class="mac-bevel-btn sm" id="lec-mark-btn" onclick="toggleLectureDone()">☐ 已完成</button>
+                  <button class="mac-bevel-btn sm" id="pdf-toggle-btn" onclick="togglePdfPane()">PDF</button>
+                </div>
+              </div>
+
+              <div class="stack-dual" id="lec-dual">
+                <article class="hypercard-canvas" id="lec-content"></article>
+                <aside class="pdf-pane hidden" id="pdf-dock">
+                  <div class="pdf-toolbar">
+                    <span class="mono-sm" id="pdf-name">Slides.pdf</span>
+                    <div class="tb-group">
+                      <button class="mac-bevel-btn xs" onclick="stepPdfPage(-1)" title="上一页">◀</button>
+                      <input type="number" id="pdf-page-input" class="mac-inp xs" min="1" value="1" onchange="jumpPdfPage(this.value)" onkeydown="if(event.key==='Enter')jumpPdfPage(this.value)" />
+                      <button class="mac-bevel-btn xs" onclick="stepPdfPage(1)" title="下一页">▶</button>
+                      <a id="pdf-ext-link" class="mac-bevel-btn xs" href="#" target="_blank" rel="noopener">新窗 ↗</a>
+                      <button class="mac-bevel-btn xs" onclick="closePdfPane()" title="收起课件">收起 ✕</button>
+                    </div>
+                  </div>
+                  <div id="pdf-frame-host" class="pdf-host"></div>
+                </aside>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             VIEW 2 · 公式 & 代码大全 (SORTED BY CHAPTER W01 -> W11)
+             ======================================================= -->
+        <section class="mac-pane" id="pane-codex">
+          <div class="mac-toolbar">
+            <div class="tb-group" id="codex-mode-bar">
+              <button class="mac-bevel-btn sm active" data-cmode="both" onclick="setCodexMode('both')">全部</button>
+              <button class="mac-bevel-btn sm" data-cmode="formula" onclick="setCodexMode('formula')">仅公式</button>
+              <button class="mac-bevel-btn sm" data-cmode="code" onclick="setCodexMode('code')">仅代码</button>
+            </div>
+            <div class="tb-group">
+              <select id="codex-week-sel" class="mac-select" onchange="renderCodex()">
+                <option value="all">全部章节 (W01–W11)</option>
+                <option value="W01">W01 导论与矩阵</option>
+                <option value="W02">W02 线性回归与正则化</option>
+                <option value="W03">W03 数据探索与关联规则</option>
+                <option value="W04">W04 特征选择与 PCA</option>
+                <option value="W05">W05 聚类分析</option>
+                <option value="W07">W07 决策树、集成与 SVM</option>
+                <option value="W08">W08 时间序列平滑 ETS</option>
+                <option value="W09">W09 平稳性与 ARIMA</option>
+                <option value="W10">W10 神经网络、LSTM 与 CNN</option>
+                <option value="W11">W11 模型评估、剪枝与滚动预测</option>
+              </select>
+              <input type="search" id="codex-search" class="mac-inp" placeholder="搜索..." oninput="renderCodex()" />
+              <button class="mac-bevel-btn sm" onclick="window.print()">打印</button>
+            </div>
+          </div>
+          <div class="codex-scroll" id="codex-container"></div>
+        </section>
+
+        <!-- =======================================================
+             VIEW 3 · 刷题 (BY CHAPTER: HAND-CALC / HANDWRITTEN CODE / CONCEPT)
+             ======================================================= -->
+        <section class="mac-pane" id="pane-drills">
+          <div class="mac-toolbar">
+            <div class="tb-group" id="drill-type-bar">
+              <button class="mac-bevel-btn sm active" data-dtype="all" onclick="setDrillFilter('type','all')">全部</button>
+              <button class="mac-bevel-btn sm" data-dtype="calc" onclick="setDrillFilter('type','calc')">手算题</button>
+              <button class="mac-bevel-btn sm" data-dtype="code" onclick="setDrillFilter('type','code')">手写代码</button>
+              <button class="mac-bevel-btn sm" data-dtype="mcq" onclick="setDrillFilter('type','mcq')">概念题</button>
+              <button class="mac-bevel-btn sm" data-dtype="wrong" onclick="setDrillFilter('type','wrong')">错题本</button>
+            </div>
+            <div class="tb-group">
+              <select id="drill-week-sel" class="mac-select" onchange="setDrillFilter('week', this.value)">
+                <option value="all">全部章节</option>
+                <option value="W02">W02 回归与正则</option>
+                <option value="W03">W03 探索与关联规则</option>
+                <option value="W04">W04 特征选择与 PCA</option>
+                <option value="W05">W05 聚类分析</option>
+                <option value="W07">W07 分类与集成学习</option>
+                <option value="W08">W08 时序平滑 ETS</option>
+                <option value="W09">W09 平稳性与 ARIMA</option>
+                <option value="W10">W10 神经网络与 CNN/RNN</option>
+                <option value="W11">W11 模型评估与剪枝</option>
+              </select>
+              <span class="mac-stat-pill" id="drill-score-bar">已对 0 · 待做 32</span>
+            </div>
+          </div>
+
+          <div class="finder-split">
+            <aside class="finder-sidebar narrow">
+              <div class="finder-col-hdr">
+                <span>题卡列表</span>
+                <button class="mac-link-btn" onclick="pickNextUnsolved()">下一题 →</button>
+              </div>
+              <div class="q-matrix" id="drill-matrix"></div>
+            </aside>
+            <div class="drill-canvas" id="drill-stage"></div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             VIEW 4 · 真题 (SAMPLE FINAL + 100-PT MOCK + DATASETS)
+             ======================================================= -->
+        <section class="mac-pane" id="pane-exams">
+          <div class="mac-toolbar">
+            <div class="tb-group" id="exam-paper-bar">
+              <button class="mac-bevel-btn sm active" data-paper="sample" onclick="switchExamPaper('sample')">Sample Final</button>
+              <button class="mac-bevel-btn sm" data-paper="mockA" onclick="switchExamPaper('mockA')">模拟卷 A</button>
+              <button class="mac-bevel-btn sm" data-paper="strategy" onclick="switchExamPaper('strategy')">数据集下载</button>
+            </div>
+            <div class="tb-group">
+              <span class="mac-stat-pill mono-sm" id="timer-display">120:00</span>
+              <button class="mac-bevel-btn sm" id="timer-btn" onclick="toggleExamTimer()">计时</button>
+              <button class="mac-bevel-btn sm" onclick="resetExamTimer()">复位</button>
+            </div>
+          </div>
+          <div class="codex-scroll" id="exams-stage"></div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- FLOATING SELECTION ADD-TO-STICKIES -->
+    <button class="sel-capture" id="sel-capture" hidden onclick="captureSelection()">+ 贴入便利贴</button>
+
+    <!-- CLASSIC MAC OS STICKIES FLOATING NOTE -->
+    <aside class="mac-stickies hidden" id="notes-drawer">
+      <div class="stickies-bar">
+        <button class="stickies-close" onclick="toggleDrawer()" title="关闭"></button>
+        <span>笔记</span>
+        <button class="stickies-exp" onclick="exportNotesMd()">导出</button>
+      </div>
+      <div class="stickies-body">
+        <textarea id="free-scratchpad" class="stickies-ta" placeholder="随手记易错公式或手写代码参数（本地自动保存）..." oninput="saveFreeNote(this.value)"></textarea>
+        <div class="stickies-clips-hdr">
+          <span>划词摘录</span>
+          <button class="mac-link-btn" onclick="clearClips()">清空</button>
+        </div>
+        <div class="stickies-clips" id="nd-clips"></div>
+      </div>
+    </aside>
+
+  </div>
+
+  <script src="data_atoms.js?v=20261208_os9"></script>
+  <script src="data_lectures.js?v=20261208_os9"></script>
+  <script src="data_drills.js?v=20261208_os9"></script>
+  <script src="data_exams.js?v=20261208_os9"></script>
+  <script src="sandbox.js?v=20261208_os9"></script>
+  <script src="app.js?v=20261208_os9"></script>
+</body>
+</html>

@@ -1,0 +1,1394 @@
+/* ==========================================================================
+   MAC OS 9 PLATINUM / HYPERCARD STACK SYSTEM — IS6400 BDA
+   Authentic 1999 Apple Platinum UI:
+   - Stippled periwinkle-slate desktop pattern
+   - Top white/platinum menu bar with rainbow Apple & crisp black 1px border
+   - Classic 6-line pinstripe window titlebar with 3D close/zoom boxes
+   - Beveled Platinum buttons (#DDDDDD with #FFFFFF top-left & #777777 bottom-right)
+   - HyperCard crisp white cards with pixel drop-shadows inside chapters
+   ========================================================================== */
+
+:root {
+  --desk-a: #63739C;
+  --desk-b: #5A6991;
+
+  --plat-bg: #DDDDDD;
+  --plat-light: #EEEEEE;
+  --plat-mid: #CCCCCC;
+  --plat-dark: #888888;
+  --plat-shadow: #555555;
+  --black: #000000;
+  --white: #FFFFFF;
+
+  --ink: #111111;
+  --ink-2: #333333;
+  --ink-dim: #5A5A5A;
+
+  /* Classic Mac OS 9 Lavender / Royal Highlight */
+  --hilite: #333399;
+  --hilite-soft: #E4E6F8;
+  --mac-blue: #0044AA;
+  --mac-green: #0E6B32;
+  --mac-green-bg: #E6F6EC;
+  --mac-red: #B81D13;
+  --mac-red-bg: #FDECEB;
+  --mac-yellow: #FFF6A6;
+  --mac-amber: #8A5300;
+  --mac-amber-bg: #FFF7DF;
+
+  /* Aliases used by inline SVG workbenches */
+  --paper: #FFFFFF;
+  --paper-elev: #F7F7F7;
+  --paper-tint: #EAEAEA;
+  --rule: #AAAAAA;
+  --rule-strong: #000000;
+  --cobalt: #0044AA;
+  --cobalt-soft: #E4ECFA;
+  --forest: #0E6B32;
+  --forest-soft: #E6F6EC;
+  --signal: #B81D13;
+  --signal-soft: #FDECEB;
+  --amber: #8A5300;
+  --amber-soft: #FFF7DF;
+
+  --font-sys: 'Geneva', 'Lucida Grande', 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-serif: 'New York', 'Georgia', 'Songti SC', serif;
+  --font-mono: 'Monaco', 'Consolas', 'Menlo', ui-monospace, monospace;
+
+  --scale: 1;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-size: calc(14.5px * var(--scale));
+}
+
+body {
+  font-family: var(--font-sys);
+  color: var(--ink);
+  line-height: 1.6;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Language Visibility */
+html[data-lang="en"] .lang-zh { display: none !important; }
+html[data-lang="zh"] .lang-en { display: none !important; }
+
+/* Stippled Classic Mac Desktop */
+.mac-desktop {
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--desk-a);
+  background-image:
+    radial-gradient(var(--desk-b) 1px, transparent 1px),
+    radial-gradient(var(--desk-b) 1px, var(--desk-a) 1px);
+  background-size: 4px 4px;
+  background-position: 0 0, 2px 2px;
+}
+
+/* ==========================================================================
+   TOP MAC OS 9 MENU BAR
+   ========================================================================== */
+.mac-menubar {
+  height: 28px;
+  background: linear-gradient(to bottom, #F8F8F8, #DCDCDC);
+  border-bottom: 1px solid var(--black);
+  box-shadow: inset 0 1px 0 var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  flex-shrink: 0;
+  user-select: none;
+  z-index: 60;
+}
+
+.mm-left, .mm-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  white-space: nowrap;
+}
+
+.mm-brand-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--plat-dark);
+  padding: 0 11px 0 4px;
+  height: 100%;
+  font-family: var(--font-sys);
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--black);
+  cursor: pointer;
+  letter-spacing: 0.02em;
+}
+.mm-brand-btn:hover {
+  background: #C8C8E8;
+}
+
+.mm-nav {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  white-space: nowrap;
+}
+
+.mm-item {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0 11px;
+  font-family: var(--font-sys);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--black);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.mm-item:hover {
+  background: #C8C8E8;
+}
+.mm-item.active {
+  background: var(--hilite);
+  color: var(--white);
+}
+
+.mm-clock {
+  font-family: var(--font-sys);
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding-left: 6px;
+}
+
+/* Classic Platinum Beveled Controls */
+.mac-bevel-btn {
+  appearance: none;
+  background: linear-gradient(to bottom, #F2F2F2, #D2D2D2);
+  border: 1px solid var(--black);
+  border-radius: 3px;
+  box-shadow: inset 1px 1px 0 var(--white), inset -1px -1px 0 #8E8E8E;
+  color: var(--black);
+  font-family: var(--font-sys);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 3px 11px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.mac-bevel-btn:hover {
+  background: linear-gradient(to bottom, #FFFFFF, #DFDFDF);
+}
+.mac-bevel-btn:active, .mac-bevel-btn.active {
+  background: var(--hilite);
+  color: var(--white);
+  box-shadow: inset 1px 1px 0 #1A1A5E;
+}
+.mac-bevel-btn.sm {
+  font-size: 0.76rem;
+  padding: 2px 9px;
+}
+.mac-bevel-btn.xs {
+  font-size: 0.72rem;
+  padding: 1px 6px;
+}
+.mac-bevel-btn.default-ring {
+  outline: 2px solid var(--black);
+  outline-offset: 1px;
+}
+
+.mac-seg {
+  display: inline-flex;
+  border: 1px solid var(--black);
+  border-radius: 3px;
+  overflow: hidden;
+  background: #E8E8E8;
+}
+.mac-seg-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-right: 1px solid #888;
+  padding: 1px 7px;
+  font-family: var(--font-sys);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--black);
+}
+.mac-seg-btn:last-child { border-right: none; }
+.mac-seg-btn.active {
+  background: var(--hilite);
+  color: var(--white);
+}
+
+/* Menu Popup */
+.drop-wrap { position: relative; }
+.mac-menu-popup {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 2px);
+  min-width: 165px;
+  background: var(--plat-light);
+  border: 1px solid var(--black);
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.45), inset 1px 1px 0 var(--white);
+  z-index: 100;
+}
+.mac-menu-popup.open { display: block; }
+.mp-item {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 6px 12px;
+  font-family: var(--font-sys);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--black);
+  cursor: pointer;
+}
+.mp-item:hover {
+  background: var(--hilite);
+  color: var(--white);
+}
+.mp-item.danger { color: var(--mac-red); }
+.mp-item.danger:hover { background: var(--mac-red); color: var(--white); }
+.mp-sep {
+  height: 1px;
+  background: #999;
+  border-bottom: 1px solid var(--white);
+  margin: 2px 0;
+}
+
+/* ==========================================================================
+   MAIN PLATINUM WINDOW & PINSTRIPE TITLE BAR
+   ========================================================================== */
+.mac-workspace {
+  flex: 1;
+  padding: 10px 14px 12px;
+  overflow: hidden;
+  display: flex;
+}
+.mac-workspace.zoomed {
+  padding: 0;
+}
+body.focus-fullscreen .mac-titlebar {
+  display: none;
+}
+body.focus-fullscreen .mac-window {
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  box-shadow: none;
+}
+
+.mac-window {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--plat-bg);
+  border: 1px solid var(--black);
+  box-shadow:
+    inset 1px 1px 0 var(--white),
+    inset -1px -1px 0 var(--plat-dark),
+    4px 4px 0 rgba(0, 0, 0, 0.38);
+  overflow: hidden;
+}
+
+.mac-titlebar {
+  height: 24px;
+  background: var(--plat-bg);
+  border-bottom: 1px solid var(--black);
+  box-shadow: inset 0 1px 0 var(--white);
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  gap: 6px;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.mac-stripes {
+  flex: 1;
+  height: 13px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #FFFFFF 0px,
+    #FFFFFF 1px,
+    #777777 1px,
+    #777777 2px,
+    #DDDDDD 2px,
+    #DDDDDD 3px
+  );
+}
+
+.mac-win-title {
+  padding: 0 8px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--black);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.mac-box {
+  width: 13px;
+  height: 13px;
+  background: linear-gradient(135deg, #F5F5F5, #BEBEBE);
+  border: 1px solid var(--black);
+  box-shadow: inset 1px 1px 0 var(--white), 1px 1px 0 var(--white);
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+}
+.mac-box:active { background: #888; }
+.zoom-box::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-right: 1px solid var(--black);
+  border-bottom: 1px solid var(--black);
+}
+
+.mac-infobar {
+  height: 22px;
+  background: var(--plat-light);
+  border-bottom: 1px solid var(--black);
+  box-shadow: inset 0 1px 0 var(--white);
+  padding: 0 12px;
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   PANES & TOOLBARS
+   ========================================================================== */
+.mac-pane {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+.mac-pane.active {
+  display: flex;
+}
+
+.mac-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 12px;
+  background: var(--plat-bg);
+  border-bottom: 1px solid var(--plat-dark);
+  box-shadow: inset 0 1px 0 var(--white);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.tb-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tb-crumb {
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--black);
+  background: var(--white);
+  border: 1px solid var(--plat-dark);
+  box-shadow: inset 1px 1px 0 #BBBBBB;
+  padding: 2px 12px;
+}
+
+.mac-inp, .mac-select {
+  background: var(--white);
+  border: 1px solid var(--black);
+  box-shadow: inset 1px 1px 0 #AAAAAA;
+  padding: 3px 8px;
+  font-family: var(--font-sys);
+  font-size: 0.78rem;
+  color: var(--black);
+  outline: none;
+}
+.mac-inp.xs {
+  width: 48px;
+  text-align: center;
+  padding: 1px 4px;
+}
+
+.mac-stat-pill {
+  background: var(--white);
+  border: 1px solid var(--plat-dark);
+  padding: 2px 9px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.mac-link-btn {
+  appearance: none;
+  background: none;
+  border: none;
+  color: var(--mac-blue);
+  font-family: var(--font-sys);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.mono-sm { font-family: var(--font-mono); font-size: 0.76rem; }
+
+/* ==========================================================================
+   FINDER SIDEBAR + HYPERCARD CANVAS (VIEW 1: 脉络 & 讲义)
+   ========================================================================== */
+.finder-split {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.finder-sidebar {
+  width: 252px;
+  background: var(--white);
+  border-right: 1px solid var(--black);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.finder-sidebar.narrow { width: 220px; }
+.finder-sidebar.collapsed {
+  width: 0;
+  overflow: hidden;
+  border-right: none;
+}
+
+.finder-col-hdr {
+  padding: 5px 10px;
+  background: linear-gradient(to bottom, #EEEEEE, #CCCCCC);
+  border-bottom: 1px solid var(--black);
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.finder-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.finder-stage-hdr {
+  padding: 6px 10px 4px;
+  background: #E6E8F0;
+  border-bottom: 1px solid #B8BCC8;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #2A2E52;
+}
+
+.finder-row {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  background: var(--white);
+  border: none;
+  border-bottom: 1px solid #E4E4E4;
+  padding: 7px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--ink);
+  font-family: var(--font-sys);
+}
+.finder-row:hover {
+  background: var(--hilite-soft);
+}
+.finder-row.active {
+  background: var(--hilite);
+  color: var(--white);
+}
+.finder-row.roadmap-row {
+  background: #FFFBE0;
+  border-bottom: 1px solid var(--black);
+}
+.finder-row.roadmap-row.active {
+  background: var(--hilite);
+  color: var(--white);
+}
+.fr-code {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--mac-blue);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.finder-row.active .fr-code { color: #FFE875; }
+.fr-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.fr-title {
+  font-size: 0.81rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.fr-sub {
+  font-size: 0.7rem;
+  opacity: 0.78;
+}
+.fr-check {
+  font-weight: 700;
+  color: var(--mac-green);
+}
+.finder-row.active .fr-check { color: #8EF5B1; }
+
+.stack-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #CFCFCF;
+}
+
+.stack-dual {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.hypercard-canvas {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 24px 56px;
+}
+.stack-dual.with-pdf .hypercard-canvas {
+  width: 52%;
+  border-right: 1px solid var(--black);
+  padding: 16px 16px 48px;
+}
+
+.pdf-pane {
+  width: 48%;
+  display: flex;
+  flex-direction: column;
+  background: var(--plat-bg);
+}
+.pdf-pane.hidden { display: none; }
+.pdf-toolbar {
+  padding: 5px 10px;
+  background: var(--plat-light);
+  border-bottom: 1px solid var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pdf-host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.pdf-iframe {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: #333;
+}
+
+/* ==========================================================================
+   HYPERCARD STACK CARDS & COURSE PIPELINE ROADMAP
+   ========================================================================== */
+.hc-card {
+  max-width: 960px;
+  margin: 0 auto 18px;
+  background: var(--white);
+  border: 1px solid var(--black);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.28);
+  padding: 18px 22px;
+}
+
+.hc-banner {
+  background: var(--hilite-soft);
+  border: 1px solid var(--hilite);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 0.86rem;
+}
+.hc-banner strong { color: var(--hilite); }
+
+.hc-title-block {
+  border-bottom: 2px solid var(--black);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+.hc-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-dim);
+  margin-bottom: 4px;
+}
+.hc-tag {
+  background: var(--mac-yellow);
+  border: 1px solid var(--black);
+  color: var(--black);
+  padding: 1px 7px;
+  font-weight: 700;
+}
+.hc-title-block h1 {
+  font-family: var(--font-serif);
+  font-size: 1.48rem;
+  line-height: 1.25;
+}
+.hc-subtitle {
+  font-size: 0.92rem;
+  color: var(--ink-2);
+  margin-top: 3px;
+}
+
+/* 4-Stage Roadmap Flow Grid */
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 12px;
+}
+.rm-stage {
+  border: 1px solid var(--black);
+  background: #FAFAFA;
+}
+.rm-stage-hdr {
+  padding: 7px 12px;
+  background: linear-gradient(to right, #333399, #5258B8);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rm-stage-desc {
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  background: #EEF0FA;
+  border-bottom: 1px solid #C5C8E0;
+}
+.rm-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  padding: 12px;
+}
+.rm-node {
+  appearance: none;
+  text-align: left;
+  background: var(--white);
+  border: 1px solid var(--black);
+  box-shadow: 2px 2px 0 #999999;
+  padding: 10px 12px;
+  cursor: pointer;
+  font-family: var(--font-sys);
+  transition: transform 0.08s;
+}
+.rm-node:hover {
+  background: #FFFDF0;
+  border-color: var(--hilite);
+  box-shadow: 2px 2px 0 var(--hilite);
+}
+.rm-node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.rm-w {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--hilite);
+  color: var(--white);
+  padding: 1px 6px;
+}
+.rm-exam {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--mac-red);
+}
+.rm-node-title {
+  font-weight: 700;
+  font-size: 0.88rem;
+  margin-bottom: 4px;
+  color: var(--black);
+}
+.rm-node-q {
+  font-size: 0.78rem;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+/* Decision Cheat Tree on Roadmap */
+.decision-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  margin-top: 8px;
+}
+.decision-table th, .decision-table td {
+  border: 1px solid #888;
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.decision-table th {
+  background: #E2E2E2;
+  font-weight: 700;
+}
+
+/* Lecture Section Content */
+.lec-sec-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--black);
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+.lec-sec-hdr h2 {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+}
+
+.bi-p { margin-bottom: 9px; }
+.bi-en { font-size: 0.91rem; color: var(--ink); }
+.bi-zh {
+  font-size: 0.84rem;
+  color: var(--ink-dim);
+  margin-top: 2px;
+  padding-left: 9px;
+  border-left: 2px solid #BBBBBB;
+}
+
+.atom-formula {
+  padding: 8px 12px;
+  background: #F5F7FC;
+  border: 1px solid #B5C2E0;
+  border-left: 4px solid var(--mac-blue);
+  margin: 8px 0;
+  overflow-x: auto;
+  font-size: 0.88rem;
+}
+.atom-formula .katex-display { margin: 0.25em 0; overflow-x: auto; }
+
+.atom-code-wrap {
+  position: relative;
+  background: #141720;
+  color: #F2F2F2;
+  border: 1px solid var(--black);
+  padding: 10px 54px 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+.atom-code-wrap pre {
+  margin: 0;
+  font-family: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.copy-code-btn {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  background: #DDDDDD;
+  color: #000000;
+  border: 1px solid #000;
+  font-family: var(--font-sys);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  cursor: pointer;
+}
+.copy-code-btn:hover { background: var(--white); }
+
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 0.82rem;
+}
+.spec-table th, .spec-table td {
+  border: 1px solid #888888;
+  padding: 6px 9px;
+  text-align: left;
+  vertical-align: top;
+}
+.spec-table th {
+  background: #E4E4E4;
+  font-weight: 700;
+}
+
+.pitfall-box {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: var(--mac-yellow);
+  border: 1px solid #998800;
+  font-size: 0.83rem;
+}
+.pitfall-box strong { color: var(--mac-red); }
+
+code.inline-code, p code, li code, td code, div code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: #EFEFEF;
+  border: 1px solid #CCCCCC;
+  padding: 0 4px;
+}
+
+/* Chapter Embedded Interactive Calculator & Chapter Handwritten Code Summary */
+.inline-lab-card {
+  max-width: 960px;
+  margin: 0 auto 18px;
+  background: #F4F5FB;
+  border: 2px solid var(--hilite);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+  padding: 16px 20px;
+}
+.inline-lab-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--hilite);
+}
+.inline-lab-hdr h3 {
+  font-size: 1rem;
+  color: var(--hilite);
+}
+
+.sb-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 980px) {
+  .sb-grid { grid-template-columns: 1fr; }
+}
+.sb-panel {
+  background: var(--white);
+  border: 1px solid var(--black);
+  padding: 13px 15px;
+}
+.sb-panel h3 {
+  font-size: 0.96rem;
+  margin-bottom: 4px;
+}
+.sb-sub {
+  font-size: 0.78rem;
+  color: var(--ink-dim);
+  margin-bottom: 10px;
+}
+.ctrl-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+}
+.filter-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+.chip {
+  appearance: none;
+  background: linear-gradient(to bottom, #F4F4F4, #D4D4D4);
+  border: 1px solid var(--black);
+  border-radius: 3px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chip.active {
+  background: var(--hilite);
+  color: var(--white);
+}
+.num-inp {
+  width: 68px;
+  padding: 2px 5px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  border: 1px solid var(--black);
+  text-align: center;
+}
+.svg-canvas {
+  width: 100%;
+  background: var(--white);
+  border: 1px solid #888;
+  display: block;
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.kpi-cell {
+  padding: 7px 9px;
+  background: #F7F7F7;
+  border: 1px solid #999;
+}
+.kpi-cell.optimal { background: var(--mac-green-bg); border-color: var(--mac-green); }
+.kpi-cell.warn { background: var(--mac-red-bg); border-color: var(--mac-red); }
+.kpi-lbl { font-size: 0.68rem; color: var(--ink-dim); font-weight: 700; }
+.kpi-num { font-family: var(--font-mono); font-size: 1.1rem; font-weight: 700; }
+.kpi-formula { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-2); }
+
+/* ==========================================================================
+   VIEW 2 · 公式 & 手写代码大全 (SORTED BY CHAPTER W01 -> W11)
+   ========================================================================== */
+.codex-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 24px 56px;
+  background: #CFCFCF;
+}
+
+.codex-wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.codex-chap-box {
+  background: var(--white);
+  border: 1px solid var(--black);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+  margin-bottom: 20px;
+}
+
+.codex-chap-hdr {
+  padding: 8px 14px;
+  background: linear-gradient(to bottom, #EDEDED, #CCCCCC);
+  border-bottom: 1px solid var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.codex-chap-hdr h2 {
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chap-pill {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  background: var(--hilite);
+  color: var(--white);
+  padding: 1px 7px;
+}
+
+.codex-entry {
+  padding: 12px 16px;
+  border-bottom: 1px solid #CCCCCC;
+}
+.codex-entry:last-child { border-bottom: none; }
+.ce-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+.ce-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.ce-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.ce-cols.single-col {
+  grid-template-columns: 1fr;
+}
+@media (max-width: 860px) {
+  .ce-cols { grid-template-columns: 1fr; }
+}
+.ce-note {
+  margin-top: 7px;
+  font-size: 0.81rem;
+  color: var(--ink-2);
+}
+.ce-note b { color: var(--mac-red); }
+
+/* ==========================================================================
+   VIEW 3 · 刷题 & VIEW 4 · 真题
+   ========================================================================== */
+.q-matrix {
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  overflow-y: auto;
+}
+.q-cell {
+  appearance: none;
+  background: linear-gradient(to bottom, #F8F8F8, #DCDCDC);
+  border: 1px solid var(--black);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.q-cell.current {
+  background: var(--hilite);
+  color: var(--white);
+}
+.q-cell.solved {
+  background: var(--mac-green-bg);
+  border-color: var(--mac-green);
+  color: var(--mac-green);
+}
+.q-cell.wrong {
+  background: var(--mac-red-bg);
+  border-color: var(--mac-red);
+  color: var(--mac-red);
+}
+.q-cell.current.solved, .q-cell.current.wrong {
+  outline: 2px solid var(--hilite);
+  outline-offset: 1px;
+}
+
+.drill-canvas {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 26px 56px;
+  background: #CFCFCF;
+}
+
+.q-card {
+  max-width: 820px;
+  margin: 0 auto;
+  background: var(--white);
+  border: 1px solid var(--black);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.28);
+  padding: 20px 24px;
+}
+.q-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #AAAAAA;
+}
+.q-badges { display: flex; align-items: center; gap: 6px; }
+.q-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border: 1px solid var(--black);
+  background: #EEEEEE;
+}
+.q-badge.type-calc { background: var(--mac-yellow); }
+.q-badge.type-code { background: var(--hilite-soft); color: var(--hilite); }
+
+.q-stem { font-size: 0.95rem; margin-bottom: 14px; }
+.q-stem-zh { font-size: 0.86rem; color: var(--ink-dim); margin-top: 4px; }
+
+.mcq-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+.mcq-opt {
+  appearance: none;
+  text-align: left;
+  background: #F8F8F8;
+  border: 1px solid var(--black);
+  padding: 9px 12px;
+  cursor: pointer;
+  display: flex;
+  gap: 9px;
+  font-family: var(--font-sys);
+  font-size: 0.88rem;
+}
+.mcq-opt:hover { background: var(--hilite-soft); }
+.mcq-opt.correct { background: var(--mac-green-bg); border-color: var(--mac-green); font-weight: 700; }
+.mcq-opt.incorrect { background: var(--mac-red-bg); border-color: var(--mac-red); }
+.opt-key { font-family: var(--font-mono); font-weight: 700; }
+
+.calc-answer-box, .code-fill-box {
+  margin: 12px 0 14px;
+  padding: 12px;
+  background: #F2F2F2;
+  border: 1px solid #999;
+}
+.code-template {
+  background: #141720;
+  color: #F2F2F2;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  padding: 12px 14px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  border: 1px solid var(--black);
+}
+.code-blank {
+  background: #FFFFFF;
+  border: 2px solid #5588FF;
+  color: #000000;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  min-width: 130px;
+  outline: none;
+}
+
+.q-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.q-explain {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--black);
+  background: #F9F9F9;
+  font-size: 0.86rem;
+}
+.q-explain.ok { border-left: 5px solid var(--mac-green); }
+.q-explain.err { border-left: 5px solid var(--mac-red); }
+
+/* Past Exam Cards */
+.exam-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+}
+.exam-problem {
+  background: var(--white);
+  border: 1px solid var(--black);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+  padding: 18px 22px;
+  margin-bottom: 18px;
+}
+.ep-hdr {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 2px solid var(--black);
+  padding-bottom: 7px;
+  margin-bottom: 12px;
+}
+.ep-num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  background: var(--hilite);
+  color: var(--white);
+  padding: 1px 7px;
+  font-size: 0.78rem;
+}
+.ep-title { font-family: var(--font-serif); font-size: 1.18rem; flex: 1; }
+.ep-pts {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: var(--mac-yellow);
+  border: 1px solid var(--black);
+  padding: 1px 7px;
+}
+.sub-q {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed #999;
+}
+.sub-q:first-of-type { border-top: none; margin-top: 4px; padding-top: 0; }
+.exam-draft {
+  width: 100%;
+  min-height: 76px;
+  margin-top: 7px;
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  border: 1px solid var(--black);
+  box-shadow: inset 1px 1px 0 #AAAAAA;
+  resize: vertical;
+}
+.rubric-reveal {
+  margin-top: 8px;
+  padding: 11px 14px;
+  background: #F4FAF6;
+  border: 1px solid var(--mac-green);
+  border-left: 4px solid var(--mac-green);
+  font-size: 0.84rem;
+}
+
+/* ==========================================================================
+   MAC OS STICKIES FLOATING NOTE
+   ========================================================================== */
+.sel-capture {
+  position: fixed;
+  z-index: 150;
+  background: var(--mac-yellow);
+  color: var(--black);
+  border: 1px solid var(--black);
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+  font-family: var(--font-sys);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+
+.mac-stickies {
+  position: fixed;
+  top: 42px;
+  right: 22px;
+  width: 310px;
+  height: 410px;
+  background: #FFF8A6;
+  border: 1px solid var(--black);
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.35);
+  display: flex;
+  flex-direction: column;
+  z-index: 110;
+}
+.mac-stickies.hidden { display: none; }
+.stickies-bar {
+  height: 20px;
+  background: #F2DF6D;
+  border-bottom: 1px solid var(--black);
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.stickies-close {
+  width: 10px;
+  height: 10px;
+  background: #FFF8A6;
+  border: 1px solid var(--black);
+  cursor: pointer;
+}
+.stickies-exp {
+  background: none;
+  border: none;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.stickies-body {
+  flex: 1;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+.stickies-ta {
+  height: 130px;
+  width: 100%;
+  background: #FFFCE0;
+  border: 1px solid #C5B44B;
+  padding: 6px;
+  font-family: var(--font-sys);
+  font-size: 0.78rem;
+  resize: none;
+}
+.stickies-clips-hdr {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.stickies-clips {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.clip-item {
+  background: #FFFDF0;
+  border: 1px solid #C5B44B;
+  padding: 6px 8px;
+  font-size: 0.76rem;
+  position: relative;
+}
+.clip-del {
+  position: absolute;
+  top: 2px;
+  right: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   PRINT MODE (CLEAN FORMULA & CODE CODEX)
+   ========================================================================== */
+@media print {
+  body { overflow: visible !important; background: #FFF !important; font-size: 11px !important; }
+  .mac-menubar, .mac-titlebar, .mac-infobar, .mac-toolbar, .finder-sidebar, .mac-stickies, .copy-code-btn {
+    display: none !important;
+  }
+  .mac-desktop, .mac-workspace, .mac-window, .mac-pane.active, .codex-scroll, .hypercard-canvas {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    background: #FFF !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  .codex-chap-box, .hc-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+    margin-bottom: 12px !important;
+  }
+}
