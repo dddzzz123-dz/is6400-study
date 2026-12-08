@@ -25,7 +25,13 @@ const DEFAULT_STATE = {
   drillFilter: { type: 'all', week: 'all' },
   currentDrillIdx: 0,
   drillResults: {},
+  drillPdfOpen: false,
+  drillPdfPath: '',
+  drillPdfWeek: '',
+  drillPdfPage: 1,
   examPaper: 'sample',
+  examPdfOpen: false,
+  examPdfPage: 1,
   examDrafts: {},
   examRevealed: {},
   freeNote: '',
@@ -124,9 +130,26 @@ function renderMathInPage(el) {
 }
 window.renderMathInPage = renderMathInPage;
 
-function unmountPdfIframe() {
-  const host = document.getElementById('pdf-frame-host');
+const SAMPLE_FINAL_PDF = 'resources/slides/Sample_Final.pdf';
+
+function getWeekPdfPath(weekCode) {
+  const lec = (window.LECTURES_DATA || []).find(l => l.id === weekCode);
+  return lec ? lec.pdf : '';
+}
+
+function unmountHost(hostId) {
+  const host = document.getElementById(hostId);
   if (host) host.innerHTML = '';
+}
+
+function unmountPdfIframe() {
+  unmountHost('pdf-frame-host');
+}
+
+function unmountInactivePdfIframes(activeTab) {
+  if (activeTab !== 'lectures') unmountHost('pdf-frame-host');
+  if (activeTab !== 'drills') unmountHost('drill-pdf-host');
+  if (activeTab !== 'exams') unmountHost('exam-pdf-host');
 }
 
 /* ==========================================================================
@@ -224,7 +247,7 @@ function resetFont() {
 function switchTab(tab) {
   STATE.activeTab = tab;
   saveState();
-  if (tab !== 'lectures') unmountPdfIframe();
+  unmountInactivePdfIframes(tab);
 
   document.querySelectorAll('.mm-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.mac-pane').forEach(p => p.classList.toggle('active', p.id === `pane-${tab}`));
@@ -267,6 +290,15 @@ function selectChapter(chapId) {
   STATE.currentChapter = chapId;
   STATE.pdfPage = 1;
   if (chapId === 'MAP') STATE.pdfOpen = false;
+  saveState();
+  if (STATE.activeTab !== 'lectures') switchTab('lectures');
+  else renderLectures();
+}
+
+function jumpToLectureAtSlide(weekCode, page) {
+  STATE.currentChapter = weekCode;
+  STATE.pdfOpen = true;
+  STATE.pdfPage = Math.max(1, parseInt(page, 10) || 1);
   saveState();
   if (STATE.activeTab !== 'lectures') switchTab('lectures');
   else renderLectures();
@@ -664,29 +696,39 @@ function renderLectures() {
 }
 
 let _pdfNavNonce = 0;
-function updatePdfFrame(pdfPath, page, forceReload) {
-  const host = document.getElementById('pdf-frame-host');
-  const nameEl = document.getElementById('pdf-name');
-  const inp = document.getElementById('pdf-page-input');
-  const ext = document.getElementById('pdf-ext-link');
-  if (!host) return;
+function mountPdfViewer({ hostId, frameId, nameId, inputId, extId, pdfPath, page, forceReload }) {
+  const host = document.getElementById(hostId);
+  const nameEl = document.getElementById(nameId);
+  const inp = document.getElementById(inputId);
+  const ext = document.getElementById(extId);
+  if (!host || !pdfPath) return;
   const p = Math.max(1, parseInt(page, 10) || 1);
-  nameEl.textContent = `${pdfPath.split('/').pop()} · P.${p}`;
-  inp.value = p;
-  ext.href = `${pdfPath}#page=${p}`;
+  if (nameEl) nameEl.textContent = `${pdfPath.split('/').pop()} · P.${p}`;
+  if (inp) inp.value = p;
+  if (ext) ext.href = `${pdfPath}#page=${p}`;
 
   const key = `${pdfPath}#${p}`;
-  const existing = document.getElementById('pdf-frame');
+  const existing = document.getElementById(frameId);
   if (!forceReload && existing && existing.getAttribute('data-key') === key) {
     return;
   }
 
-  // Chromium's built-in PDF viewer ignores hash-only (#page=N) updates on an
-  // already-mounted iframe of the same PDF URL. Re-creating the iframe with a
-  // cache-safe query param forces Chromium PDF viewer to jump to exact page N!
   _pdfNavNonce += 1;
   const freshSrc = `${pdfPath}?nav=${_pdfNavNonce}#page=${p}&view=FitH`;
-  host.innerHTML = `<iframe id="pdf-frame" class="pdf-iframe" data-key="${escHtml(key)}" src="${escHtml(freshSrc)}" title="Lecture Slides"></iframe>`;
+  host.innerHTML = `<iframe id="${escHtml(frameId)}" class="pdf-iframe" data-key="${escHtml(key)}" src="${escHtml(freshSrc)}" title="PDF Preview"></iframe>`;
+}
+
+function updatePdfFrame(pdfPath, page, forceReload) {
+  mountPdfViewer({
+    hostId: 'pdf-frame-host',
+    frameId: 'pdf-frame',
+    nameId: 'pdf-name',
+    inputId: 'pdf-page-input',
+    extId: 'pdf-ext-link',
+    pdfPath,
+    page,
+    forceReload
+  });
 }
 
 function jumpPdfPage(val) {
@@ -781,6 +823,7 @@ function renderCodex() {
   html += `</div>`;
   host.innerHTML = html;
   renderMathInPage(host);
+  syncExamPdfPaneUI(false);
 }
 
 /* ==========================================================================
@@ -799,6 +842,7 @@ function getFilteredDrills() {
 function setDrillFilter(key, val) {
   STATE.drillFilter[key] = val;
   STATE.currentDrillIdx = 0;
+  if (STATE.drillPdfOpen) syncDrillPdfTargetToCurrent();
   saveState();
   if (key === 'type') {
     document.querySelectorAll('#drill-type-bar .mac-bevel-btn').forEach(b => {
@@ -806,6 +850,132 @@ function setDrillFilter(key, val) {
     });
   }
   renderDrills();
+}
+
+function syncDrillPdfTargetToCurrent() {
+  const list = getFilteredDrills();
+  if (!list.length) return;
+  const idx = STATE.currentDrillIdx >= list.length ? 0 : STATE.currentDrillIdx;
+  const q = list[idx];
+  if (!q) return;
+  const w = q.slideWeek || q.week;
+  const pdfPath = getWeekPdfPath(w);
+  if (pdfPath) {
+    STATE.drillPdfPath = pdfPath;
+    STATE.drillPdfWeek = w;
+    STATE.drillPdfPage = q.slidePage || 1;
+  }
+}
+
+function openDrillSourceSlide(qid) {
+  const q = window.DRILLS_DATA.find(x => x.id === qid);
+  if (!q) return;
+  const w = q.slideWeek || q.week;
+  const pdfPath = getWeekPdfPath(w);
+  const page = Math.max(1, parseInt(q.slidePage, 10) || 1);
+  if (!pdfPath) return;
+
+  if (STATE.drillPdfOpen && STATE.drillPdfPath === pdfPath && STATE.drillPdfPage === page) {
+    closeDrillPdfPane();
+    return;
+  }
+  STATE.drillPdfOpen = true;
+  STATE.drillPdfPath = pdfPath;
+  STATE.drillPdfWeek = w;
+  STATE.drillPdfPage = page;
+  saveState();
+  syncDrillPdfPaneUI(true);
+}
+
+function openDrillSamplePage(page) {
+  const p = Math.max(1, parseInt(page, 10) || 1);
+  if (STATE.drillPdfOpen && STATE.drillPdfPath === SAMPLE_FINAL_PDF && STATE.drillPdfPage === p) {
+    closeDrillPdfPane();
+    return;
+  }
+  STATE.drillPdfOpen = true;
+  STATE.drillPdfPath = SAMPLE_FINAL_PDF;
+  STATE.drillPdfWeek = '';
+  STATE.drillPdfPage = p;
+  saveState();
+  syncDrillPdfPaneUI(true);
+}
+
+function closeDrillPdfPane() {
+  STATE.drillPdfOpen = false;
+  saveState();
+  syncDrillPdfPaneUI(false);
+}
+
+function jumpDrillPdfPage(val) {
+  const p = Math.max(1, parseInt(val, 10) || 1);
+  STATE.drillPdfPage = p;
+  saveState();
+  syncDrillPdfPaneUI(true);
+}
+
+function stepDrillPdfPage(dir) {
+  jumpDrillPdfPage((STATE.drillPdfPage || 1) + dir);
+}
+
+function jumpFromDrillPdfToLecture() {
+  if (STATE.drillPdfWeek) {
+    jumpToLectureAtSlide(STATE.drillPdfWeek, STATE.drillPdfPage || 1);
+  } else {
+    STATE.examPaper = 'sample';
+    STATE.examPdfOpen = true;
+    STATE.examPdfPage = STATE.drillPdfPage || 1;
+    saveState();
+    switchTab('exams');
+  }
+}
+
+function syncDrillPdfPaneUI(forceReload) {
+  const dual = document.getElementById('drill-dual');
+  const dock = document.getElementById('drill-pdf-dock');
+  const gotoBtn = document.getElementById('drill-goto-lec-btn');
+  if (!dual || !dock) return;
+
+  if (STATE.drillPdfOpen && !STATE.drillPdfPath) {
+    syncDrillPdfTargetToCurrent();
+  }
+  const isOpen = Boolean(STATE.drillPdfOpen && STATE.drillPdfPath);
+  dual.classList.toggle('with-pdf', isOpen);
+  dock.classList.toggle('hidden', !isOpen);
+
+  if (gotoBtn) {
+    gotoBtn.textContent = STATE.drillPdfWeek ? `${STATE.drillPdfWeek} 讲义 ↗` : '真题页 ↗';
+  }
+
+  // Sync active highlight on current drill card source buttons without re-rendering inputs
+  const list = getFilteredDrills();
+  const q = list[STATE.currentDrillIdx];
+  if (q) {
+    const qPdf = getWeekPdfPath(q.slideWeek || q.week);
+    const slideBtn = document.querySelector('[data-drill-src="slide"]');
+    if (slideBtn) {
+      slideBtn.classList.toggle('active', isOpen && STATE.drillPdfPath === qPdf && STATE.drillPdfPage === (q.slidePage || 1));
+    }
+    const sampleBtn = document.querySelector('[data-drill-src="sample"]');
+    if (sampleBtn) {
+      sampleBtn.classList.toggle('active', isOpen && STATE.drillPdfPath === SAMPLE_FINAL_PDF && STATE.drillPdfPage === q.samplePage);
+    }
+  }
+
+  if (isOpen && STATE.activeTab === 'drills') {
+    mountPdfViewer({
+      hostId: 'drill-pdf-host',
+      frameId: 'drill-pdf-frame',
+      nameId: 'drill-pdf-name',
+      inputId: 'drill-pdf-page-input',
+      extId: 'drill-pdf-ext-link',
+      pdfPath: STATE.drillPdfPath,
+      page: STATE.drillPdfPage || 1,
+      forceReload
+    });
+  } else {
+    unmountHost('drill-pdf-host');
+  }
 }
 
 function updateGlobalDrillBadge() {
@@ -827,7 +997,10 @@ function renderDrills() {
   const list = getFilteredDrills();
   if (!list.length) {
     matrix.innerHTML = '';
-    stage.innerHTML = `<div class="q-card"><p>当前筛选下暂无题目（例如错题本为空）。可切换上方按钮继续刷题。</p></div>`;
+    stage.innerHTML = `<div class="q-card"><p>当前筛选下暂无题目。</p></div>`;
+    unmountHost('drill-pdf-host');
+    document.getElementById('drill-dual')?.classList.remove('with-pdf');
+    document.getElementById('drill-pdf-dock')?.classList.add('hidden');
     return;
   }
 
@@ -841,7 +1014,12 @@ function renderDrills() {
     return `<button class="q-cell ${st} ${cur}" onclick="selectDrill(${idx})">${item.id}</button>`;
   }).join('');
 
-  const typeLabel = q.type === 'calc' ? '手算推导' : (q.type === 'code' ? '手写代码默写' : '概念辨析');
+  const typeLabel = q.type === 'calc' ? '手算题' : (q.type === 'code' ? '手写代码' : '概念题');
+  const qWeek = q.slideWeek || q.week;
+  const qPage = q.slidePage || 1;
+  const qPdf = getWeekPdfPath(qWeek);
+  const isSlideActive = Boolean(STATE.drillPdfOpen && STATE.drillPdfPath === qPdf && STATE.drillPdfPage === qPage);
+  const isSampleActive = Boolean(q.samplePage && STATE.drillPdfOpen && STATE.drillPdfPath === SAMPLE_FINAL_PDF && STATE.drillPdfPage === q.samplePage);
 
   let interactionHtml = '';
   if (q.type === 'mcq') {
@@ -900,7 +1078,9 @@ function renderDrills() {
         <div class="q-badges">
           <span class="q-badge">${q.id}</span>
           <span class="q-badge type-${q.type}">${typeLabel}</span>
-          <button class="mac-bevel-btn xs" onclick="selectChapter('${q.week}')">回看 ${q.week} 讲义 ↗</button>
+          ${q.source ? `<button class="mac-bevel-btn xs ${isSlideActive ? 'active' : ''}" data-drill-src="slide" onclick="openDrillSourceSlide('${q.id}')" title="打开对应 PPT 页">来源：${escHtml(q.source)}</button>` : ''}
+          ${q.samplePage ? `<button class="mac-bevel-btn xs ${isSampleActive ? 'active' : ''}" data-drill-src="sample" onclick="openDrillSamplePage(${q.samplePage})" title="预览 Sample Final 原卷对应页">原卷 P.${q.samplePage}</button>` : ''}
+          <button class="mac-bevel-btn xs" onclick="jumpToLectureAtSlide('${escHtml(qWeek)}', ${qPage})">${escHtml(qWeek)} 讲义 ↗</button>
         </div>
         <span class="mono-sm">${STATE.currentDrillIdx + 1} / ${list.length}</span>
       </div>
@@ -931,6 +1111,7 @@ function renderDrills() {
   `;
 
   renderMathInPage(stage);
+  syncDrillPdfPaneUI(false);
 }
 
 function formatStandardAns(q) {
@@ -942,6 +1123,8 @@ function formatStandardAns(q) {
 
 function selectDrill(idx) {
   STATE.currentDrillIdx = idx;
+  if (STATE.drillPdfOpen) syncDrillPdfTargetToCurrent();
+  saveState();
   renderDrills();
 }
 
@@ -949,6 +1132,8 @@ function stepDrill(dir) {
   const list = getFilteredDrills();
   if (!list.length) return;
   STATE.currentDrillIdx = (STATE.currentDrillIdx + dir + list.length) % list.length;
+  if (STATE.drillPdfOpen) syncDrillPdfTargetToCurrent();
+  saveState();
   renderDrills();
 }
 
@@ -1025,9 +1210,83 @@ function switchExamPaper(paper) {
   renderExams();
 }
 
+function toggleExamPdfPane() {
+  STATE.examPdfOpen = !STATE.examPdfOpen;
+  if (!STATE.examPdfPage) STATE.examPdfPage = 1;
+  saveState();
+  syncExamPdfPaneUI(false);
+}
+
+function closeExamPdfPane() {
+  STATE.examPdfOpen = false;
+  saveState();
+  syncExamPdfPaneUI(false);
+}
+
+function openExamSampleAt(page) {
+  const p = Math.min(4, Math.max(1, parseInt(page, 10) || 1));
+  if (STATE.examPdfOpen && STATE.examPdfPage === p) {
+    closeExamPdfPane();
+    return;
+  }
+  STATE.examPdfOpen = true;
+  STATE.examPdfPage = p;
+  saveState();
+  syncExamPdfPaneUI(true);
+}
+
+function jumpExamPdfPage(val) {
+  const p = Math.min(4, Math.max(1, parseInt(val, 10) || 1));
+  STATE.examPdfPage = p;
+  saveState();
+  syncExamPdfPaneUI(true);
+}
+
+function stepExamPdfPage(dir) {
+  jumpExamPdfPage((STATE.examPdfPage || 1) + dir);
+}
+
+function syncExamPdfPaneUI(forceReload) {
+  const dual = document.getElementById('exam-dual');
+  const dock = document.getElementById('exam-pdf-dock');
+  const btn = document.getElementById('exam-pdf-toggle-btn');
+  if (!dual || !dock) return;
+
+  const isOpen = Boolean(STATE.examPdfOpen);
+  if (btn) {
+    btn.classList.toggle('active', isOpen);
+    btn.textContent = isOpen ? '收起原卷' : '原卷预览';
+  }
+  dual.classList.toggle('with-pdf', isOpen);
+  dock.classList.toggle('hidden', !isOpen);
+
+  document.querySelectorAll('[data-exam-page]').forEach(el => {
+    const ep = parseInt(el.getAttribute('data-exam-page'), 10);
+    el.classList.toggle('active', isOpen && ep === (STATE.examPdfPage || 1));
+  });
+
+  if (isOpen && STATE.activeTab === 'exams') {
+    mountPdfViewer({
+      hostId: 'exam-pdf-host',
+      frameId: 'exam-pdf-frame',
+      nameId: 'exam-pdf-name',
+      inputId: 'exam-pdf-page-input',
+      extId: 'exam-pdf-ext-link',
+      pdfPath: SAMPLE_FINAL_PDF,
+      page: STATE.examPdfPage || 1,
+      forceReload
+    });
+  } else {
+    unmountHost('exam-pdf-host');
+  }
+}
+
 function renderExams() {
   const host = document.getElementById('exams-stage');
   if (!host) return;
+  document.querySelectorAll('#exam-paper-bar .mac-bevel-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.paper === STATE.examPaper);
+  });
 
   if (STATE.examPaper === 'strategy') {
     host.innerHTML = `
@@ -1036,9 +1295,11 @@ function renderExams() {
           <div class="ep-hdr">
             <span class="ep-num">FILES</span>
             <h2 class="ep-title">课程样卷与数据集</h2>
-            <span class="ep-pts">8 FILES</span>
+            <span class="ep-pts">9 FILES</span>
           </div>
           <div class="tb-group" style="margin-top:8px;">
+            <button class="mac-bevel-btn sm" onclick="openExamSampleAt(1)">Sample Final 在线预览</button>
+            <a class="mac-bevel-btn sm" href="resources/slides/Sample_Final.pdf" download>Sample_Final.pdf</a>
             <a class="mac-bevel-btn sm" href="resources/datasets/Sample_Final.docx" download>Sample_Final.docx</a>
             <a class="mac-bevel-btn sm" href="resources/datasets/Q5BTC-USD.csv" download>Q5BTC-USD.csv</a>
             <a class="mac-bevel-btn sm" href="resources/datasets/iris.txt" download>iris.txt</a>
@@ -1051,6 +1312,7 @@ function renderExams() {
         </div>
       </div>
     `;
+    syncExamPdfPaneUI(false);
     return;
   }
 
@@ -1062,7 +1324,12 @@ function renderExams() {
           <div class="ep-hdr">
             <span class="ep-num">${escHtml(p.num)}</span>
             <h2 class="ep-title">${escHtml(p.title)}</h2>
-            <span class="ep-pts">${escHtml(p.pts)}</span>
+            <div class="tb-group">
+              ${(p.samplePages || []).map(sp => `
+                <button class="mac-bevel-btn xs ${STATE.examPdfOpen && STATE.examPdfPage === sp.page ? 'active' : ''}" data-exam-page="${sp.page}" onclick="openExamSampleAt(${sp.page})">${escHtml(sp.label)}</button>
+              `).join('')}
+              <span class="ep-pts">${escHtml(p.pts)}</span>
+            </div>
           </div>
           <div class="bi-p">
             <div class="bi-en lang-en">${fmtRich(p.contextEn)}</div>
@@ -1093,6 +1360,7 @@ function renderExams() {
     </div>
   `;
   renderMathInPage(host);
+  syncExamPdfPaneUI(false);
 }
 
 function saveExamDraft(id, val) {

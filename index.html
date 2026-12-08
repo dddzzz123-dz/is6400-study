@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20261208_dark" />
+  <link rel="stylesheet" href="styles.css?v=20261208_src" />
 </head>
 <body>
   <!-- CLASSIC MAC OS 9 DESKTOP -->
@@ -203,7 +203,23 @@
               </div>
               <div class="q-matrix" id="drill-matrix"></div>
             </aside>
-            <div class="drill-canvas" id="drill-stage"></div>
+            <div class="stack-dual" id="drill-dual">
+              <div class="drill-canvas" id="drill-stage"></div>
+              <aside class="pdf-pane hidden" id="drill-pdf-dock">
+                <div class="pdf-toolbar">
+                  <span class="mono-sm" id="drill-pdf-name">Slides.pdf</span>
+                  <div class="tb-group">
+                    <button class="mac-bevel-btn xs" onclick="stepDrillPdfPage(-1)" title="上一页">◀</button>
+                    <input type="number" id="drill-pdf-page-input" class="mac-inp xs" min="1" value="1" onchange="jumpDrillPdfPage(this.value)" onkeydown="if(event.key==='Enter')jumpDrillPdfPage(this.value)" />
+                    <button class="mac-bevel-btn xs" onclick="stepDrillPdfPage(1)" title="下一页">▶</button>
+                    <button class="mac-bevel-btn xs" id="drill-goto-lec-btn" onclick="jumpFromDrillPdfToLecture()">讲义 ↗</button>
+                    <a id="drill-pdf-ext-link" class="mac-bevel-btn xs" href="#" target="_blank" rel="noopener">新窗 ↗</a>
+                    <button class="mac-bevel-btn xs" onclick="closeDrillPdfPane()" title="收起预览">收起 ✕</button>
+                  </div>
+                </div>
+                <div id="drill-pdf-host" class="pdf-host"></div>
+              </aside>
+            </div>
           </div>
         </section>
 
@@ -218,12 +234,29 @@
               <button class="mac-bevel-btn sm" data-paper="strategy" onclick="switchExamPaper('strategy')">数据集下载</button>
             </div>
             <div class="tb-group">
+              <button class="mac-bevel-btn sm" id="exam-pdf-toggle-btn" onclick="toggleExamPdfPane()">原卷预览</button>
               <span class="mac-stat-pill mono-sm" id="timer-display">120:00</span>
               <button class="mac-bevel-btn sm" id="timer-btn" onclick="toggleExamTimer()">计时</button>
               <button class="mac-bevel-btn sm" onclick="resetExamTimer()">复位</button>
             </div>
           </div>
-          <div class="codex-scroll" id="exams-stage"></div>
+          <div class="stack-dual" id="exam-dual">
+            <div class="codex-scroll" id="exams-stage"></div>
+            <aside class="pdf-pane hidden" id="exam-pdf-dock">
+              <div class="pdf-toolbar">
+                <span class="mono-sm" id="exam-pdf-name">Sample_Final.pdf · P.1</span>
+                <div class="tb-group">
+                  <button class="mac-bevel-btn xs" onclick="stepExamPdfPage(-1)" title="上一页">◀</button>
+                  <input type="number" id="exam-pdf-page-input" class="mac-inp xs" min="1" max="4" value="1" onchange="jumpExamPdfPage(this.value)" onkeydown="if(event.key==='Enter')jumpExamPdfPage(this.value)" />
+                  <button class="mac-bevel-btn xs" onclick="stepExamPdfPage(1)" title="下一页">▶</button>
+                  <a class="mac-bevel-btn xs" href="resources/datasets/Sample_Final.docx" download>.docx ↓</a>
+                  <a id="exam-pdf-ext-link" class="mac-bevel-btn xs" href="resources/slides/Sample_Final.pdf" target="_blank" rel="noopener">新窗 ↗</a>
+                  <button class="mac-bevel-btn xs" onclick="closeExamPdfPane()" title="收起原卷">收起 ✕</button>
+                </div>
+              </div>
+              <div id="exam-pdf-host" class="pdf-host"></div>
+            </aside>
+          </div>
         </section>
 
       </div>
@@ -251,11 +284,11 @@
 
   </div>
 
-  <script src="data_atoms.js?v=20261208_dark"></script>
-  <script src="data_lectures.js?v=20261208_dark"></script>
-  <script src="data_drills.js?v=20261208_dark"></script>
-  <script src="data_exams.js?v=20261208_dark"></script>
-  <script src="sandbox.js?v=20261208_dark"></script>
-  <script src="app.js?v=20261208_dark"></script>
+  <script src="data_atoms.js?v=20261208_src"></script>
+  <script src="data_lectures.js?v=20261208_src"></script>
+  <script src="data_drills.js?v=20261208_src"></script>
+  <script src="data_exams.js?v=20261208_src"></script>
+  <script src="sandbox.js?v=20261208_src"></script>
+  <script src="app.js?v=20261208_src"></script>
 </body>
 </html>

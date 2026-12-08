@@ -13,6 +13,7 @@ window.EXAMS_DATA = {
         num: 'Question 1',
         title: 'Telecom Customer Churn — Descriptive Analytics & Data Quality',
         pts: '20 pts',
+        samplePages: [{ label: '原卷 P.1', page: 1 }],
         contextEn: 'A telecommunication company collected customer churn data (`Q1.xlsx`) with variables: `Name`, `Gender`, `Age`, `Payment Method`, `Churn` (churn status), and `LastTransaction` (amount paid for last transaction). Keep two decimal places.',
         contextZh: '某电信公司收集客户流失数据 `Q1.xlsx`，含字段 `Name, Gender, Age, Payment Method, Churn, LastTransaction`（保留两位小数）。',
         subs: [
@@ -53,6 +54,7 @@ print("Outlier rows:", len(outliers))</pre>`
         num: 'Problem 3',
         title: 'Decision Tree — Pessimistic Error, Pruning Complexity & Sklearn Code',
         pts: '20 pts',
+        samplePages: [{ label: '原卷题干 P.2', page: 2 }, { label: '图1·表1·表2 P.3', page: 3 }],
         contextEn: 'Tree structure (Figure 1): Root `A` → if `A=0` go Left `B` (`B=1` → `-`; `B=0` → `C`: `C=1` → `-`, `C=0` → `D`: `D=0` → `+`, `D=1` → `-`); if `A=1` go Right `B` (`B=0` → `+`, `B=1` → `-`). Total **6 leaf nodes**, **5 levels**.<br/>• <b>Table 1 Training Set ($N=15$)</b>: `(0,0,0,0): +4,-0` | `(0,0,0,1): +0,-1` | `(0,0,1,0): +0,-1` | `(0,1,0,1): +0,-1` | `(1,0,1,0): +3,-0` | `(1,1,0,1): +0,-5`.<br/>• <b>Table 2 Validation Set ($N=15$)</b>: `(0,0,0,1): +4,-0` | `(0,0,1,1): +3,-0` | `(0,1,0,0): +0,-1` | `(0,1,1,0): +0,-2` | `(1,0,0,0): +2,-0` | `(1,0,0,1): +3,-0`.',
         contextZh: '完整树共 5 层、<b>6 个叶节点</b>，训练集 15 条，验证集 15 条。',
         subs: [
@@ -115,6 +117,7 @@ dt_model = DecisionTreeClassifier(max_depth=8, random_state=42)</pre>`
         num: 'Question 5',
         title: 'Bitcoin Price Forecasting — Stationarity, Autoregression & Rolling Evaluation Design',
         pts: '20 pts',
+        samplePages: [{ label: '原卷 P.4', page: 4 }],
         contextEn: 'Dataset `Q5BTC-USD.csv` (referred to as `Q4 BTC-USD.csv` in prompt) contains 1,827 daily Bitcoin close prices from `30/04/2013` ($116.38) to `30/04/2018` ($9077.28) in column `"Close"`.',
         contextZh: '数据集 `Q5BTC-USD.csv` 包含 2013-04-30 至 2018-04-30 共 1827 天比特币收盘价 `Close`（末日收盘 9077.28）。',
         subs: [
