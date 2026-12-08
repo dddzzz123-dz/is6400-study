@@ -153,15 +153,36 @@ function unmountInactivePdfIframes(activeTab) {
 }
 
 /* ==========================================================================
-   MAC OS 9 APPEARANCE, CLOCK & WINDOW CONTROLS
+   MAC OS 9 APPEARANCE, EXAM COUNTDOWN & WINDOW CONTROLS
+   IS6400 Final Exam: 2026-12-15 18:30–20:30 HKT (UTC+8)
    ========================================================================== */
-function updateClock() {
-  const el = document.getElementById('mac-clock');
+const EXAM_START_MS = Date.parse('2026-12-15T18:30:00+08:00');
+const EXAM_END_MS   = Date.parse('2026-12-15T20:30:00+08:00');
+
+function updateExamCountdown() {
+  const el = document.getElementById('exam-countdown');
   if (!el) return;
-  const now = new Date();
-  const h = String(now.getHours()).padStart(2, '0');
-  const m = String(now.getMinutes()).padStart(2, '0');
-  el.textContent = `${h}:${m}`;
+  const now = Date.now();
+  if (now < EXAM_START_MS) {
+    const diffSec = Math.max(0, Math.floor((EXAM_START_MS - now) / 1000));
+    const days = Math.floor(diffSec / 86400);
+    const hrs  = String(Math.floor((diffSec % 86400) / 3600)).padStart(2, '0');
+    const mins = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+    const secs = String(diffSec % 60).padStart(2, '0');
+    el.classList.toggle('urgent', diffSec < 48 * 3600);
+    const spanTxt = days > 0 ? `${days}天 ${hrs}:${mins}:${secs}` : `${hrs}:${mins}:${secs}`;
+    el.innerHTML = `<span class="mm-cd-date">12/15 18:30 · </span>距考试 ${spanTxt}`;
+  } else if (now <= EXAM_END_MS) {
+    const leftSec = Math.max(0, Math.floor((EXAM_END_MS - now) / 1000));
+    const hrs  = String(Math.floor(leftSec / 3600)).padStart(2, '0');
+    const mins = String(Math.floor((leftSec % 3600) / 60)).padStart(2, '0');
+    const secs = String(leftSec % 60).padStart(2, '0');
+    el.classList.add('urgent');
+    el.textContent = `考试中 · ${hrs}:${mins}:${secs}`;
+  } else {
+    el.classList.remove('urgent');
+    el.textContent = '12/15 笔试已结束';
+  }
 }
 
 function applyAppearance() {
@@ -1568,9 +1589,11 @@ function resetProgress() {
   initApp();
 }
 
+let _countdownTimer = null;
 function initApp() {
-  updateClock();
-  setInterval(updateClock, 30000);
+  updateExamCountdown();
+  if (_countdownTimer) clearInterval(_countdownTimer);
+  _countdownTimer = setInterval(updateExamCountdown, 1000);
   applyAppearance();
   updateGlobalDrillBadge();
   renderNotesDrawer();

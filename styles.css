@@ -167,11 +167,25 @@ html[data-lang="zh"] .lang-en { display: none !important; }
   color: var(--white);
 }
 
-.mm-clock {
-  font-family: var(--font-sys);
+.mm-countdown {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
-  font-size: 0.82rem;
-  padding-left: 6px;
+  font-size: 0.74rem;
+  background: var(--mac-yellow);
+  color: var(--black);
+  border: 1px solid var(--black);
+  padding: 1px 8px;
+  margin-left: 3px;
+  white-space: nowrap;
+}
+.mm-countdown.urgent {
+  background: var(--mac-red-bg);
+  color: var(--mac-red);
+  border-color: var(--mac-red);
+}
+@media (max-width: 1180px) {
+  .mm-cd-date { display: none; }
 }
 
 /* Classic Platinum Beveled Controls */
@@ -1431,10 +1445,19 @@ html[data-theme="dark"] .mac-menubar {
 }
 html[data-theme="dark"] .mm-brand-btn,
 html[data-theme="dark"] .mm-item,
-html[data-theme="dark"] .mm-clock,
 html[data-theme="dark"] .mac-win-title,
 html[data-theme="dark"] .tb-crumb {
   color: var(--ink);
+}
+html[data-theme="dark"] .mm-countdown {
+  background: #2C2614;
+  color: #FFE48A;
+  border-color: #7A6320;
+}
+html[data-theme="dark"] .mm-countdown.urgent {
+  background: var(--mac-red-bg);
+  color: var(--mac-red);
+  border-color: var(--mac-red);
 }
 html[data-theme="dark"] .mm-brand-btn:hover,
 html[data-theme="dark"] .mm-item:hover {
