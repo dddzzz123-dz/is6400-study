@@ -12,6 +12,7 @@
 const STORAGE_KEY = 'is6400_macos9_state_v2';
 
 const DEFAULT_STATE = {
+  theme: 'light',
   lang: 'bi',
   scale: 1.0,
   zoomed: false,
@@ -141,8 +142,15 @@ function updateClock() {
 }
 
 function applyAppearance() {
+  const theme = STATE.theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
   document.documentElement.setAttribute('data-lang', STATE.lang);
   document.documentElement.style.setProperty('--scale', STATE.scale);
+  const themeBtn = document.getElementById('theme-toggle-btn');
+  if (themeBtn) {
+    themeBtn.textContent = theme === 'dark' ? '浅色' : '深色';
+    themeBtn.classList.toggle('active', theme === 'dark');
+  }
   const fs = document.getElementById('fs-indicator');
   if (fs) fs.textContent = Math.round(STATE.scale * 100) + '%';
   document.querySelectorAll('[data-lang-btn]').forEach(btn => {
@@ -156,6 +164,12 @@ function applyAppearance() {
     fsBtn.textContent = isFs ? '退出全屏' : '全屏';
     fsBtn.classList.toggle('active', isFs);
   }
+}
+
+function toggleTheme() {
+  STATE.theme = STATE.theme === 'dark' ? 'light' : 'dark';
+  saveState();
+  applyAppearance();
 }
 
 function toggleFullScreen() {

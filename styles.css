@@ -1370,6 +1370,321 @@ code.inline-code, p code, li code, td code, div code {
 }
 
 /* ==========================================================================
+   MAC OS 9 OBSIDIAN / CHARCOAL DARK THEME
+   ========================================================================== */
+html[data-theme="dark"] {
+  --desk-a: #1A1E2B;
+  --desk-b: #141722;
+
+  --plat-bg: #2A2E39;
+  --plat-light: #323744;
+  --plat-mid: #232730;
+  --plat-dark: #4A5162;
+  --plat-shadow: #0E1015;
+  --black: #0B0D12;
+  --white: #1D2028;
+
+  --ink: #EAECEF;
+  --ink-2: #C2C7D0;
+  --ink-dim: #9299A8;
+
+  --hilite: #4A55C2;
+  --hilite-soft: #262C49;
+  --mac-blue: #7AB4FF;
+  --mac-green: #52D186;
+  --mac-green-bg: #163024;
+  --mac-red: #FF6B63;
+  --mac-red-bg: #361A1B;
+  --mac-yellow: #2E2914;
+  --mac-amber: #F5B942;
+  --mac-amber-bg: #302612;
+
+  --paper: #1D2028;
+  --paper-elev: #252934;
+  --paper-tint: #2D3240;
+  --rule: #454C5C;
+  --rule-strong: #EAECEF;
+  --cobalt: #7AB4FF;
+  --cobalt-soft: #1E2C42;
+  --forest: #52D186;
+  --forest-soft: #163024;
+  --signal: #FF6B63;
+  --signal-soft: #361A1B;
+  --amber: #F5B942;
+  --amber-soft: #302612;
+}
+
+html[data-theme="dark"] .mac-menubar {
+  background: linear-gradient(to bottom, #303543, #232732);
+  border-bottom-color: #0B0D12;
+  box-shadow: inset 0 1px 0 #454C5E;
+  color: var(--ink);
+}
+html[data-theme="dark"] .mm-brand-btn,
+html[data-theme="dark"] .mm-item,
+html[data-theme="dark"] .mm-clock,
+html[data-theme="dark"] .mac-win-title,
+html[data-theme="dark"] .tb-crumb {
+  color: var(--ink);
+}
+html[data-theme="dark"] .mm-brand-btn:hover,
+html[data-theme="dark"] .mm-item:hover {
+  background: #3A4160;
+}
+html[data-theme="dark"] .mm-item.active {
+  background: var(--hilite);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .mac-bevel-btn,
+html[data-theme="dark"] .chip,
+html[data-theme="dark"] .q-cell {
+  background: linear-gradient(to bottom, #3A4050, #282C37);
+  border-color: #0D0F14;
+  box-shadow: inset 1px 1px 0 #4E566B, inset -1px -1px 0 #181B22;
+  color: var(--ink);
+}
+html[data-theme="dark"] .mac-bevel-btn:hover,
+html[data-theme="dark"] .chip:hover {
+  background: linear-gradient(to bottom, #454C5F, #303543);
+}
+html[data-theme="dark"] .mac-bevel-btn.active,
+html[data-theme="dark"] .chip.active,
+html[data-theme="dark"] .q-cell.current {
+  background: var(--hilite);
+  color: #FFFFFF;
+  box-shadow: inset 1px 1px 0 #2D3478;
+}
+html[data-theme="dark"] .q-cell.solved {
+  background: var(--mac-green-bg);
+  border-color: var(--mac-green);
+  color: var(--mac-green);
+}
+html[data-theme="dark"] .q-cell.wrong {
+  background: var(--mac-red-bg);
+  border-color: var(--mac-red);
+  color: var(--mac-red);
+}
+
+html[data-theme="dark"] .mac-seg {
+  background: #232732;
+  border-color: #0D0F14;
+}
+html[data-theme="dark"] .mac-seg-btn {
+  color: var(--ink);
+  border-right-color: #454C5C;
+}
+html[data-theme="dark"] .mac-seg-btn.active {
+  background: var(--hilite);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .mac-window {
+  box-shadow: inset 1px 1px 0 #43495B, inset -1px -1px 0 #171A21, 4px 4px 0 rgba(0,0,0,0.55);
+}
+html[data-theme="dark"] .mac-titlebar,
+html[data-theme="dark"] .mac-toolbar {
+  box-shadow: inset 0 1px 0 #43495B;
+}
+html[data-theme="dark"] .mac-stripes {
+  background: repeating-linear-gradient(
+    to bottom,
+    #454C5E 0px,
+    #454C5E 1px,
+    #1B1E26 1px,
+    #1B1E26 2px,
+    #2A2E39 2px,
+    #2A2E39 3px
+  );
+}
+html[data-theme="dark"] .mac-box {
+  background: linear-gradient(135deg, #4A5164, #282C37);
+  box-shadow: inset 1px 1px 0 #5E667D;
+}
+
+html[data-theme="dark"] .mac-inp,
+html[data-theme="dark"] .mac-select,
+html[data-theme="dark"] .num-inp,
+html[data-theme="dark"] .exam-draft {
+  background: #15181F;
+  color: var(--ink);
+  border-color: #454C5C;
+  box-shadow: inset 1px 1px 0 #0D0F14;
+}
+html[data-theme="dark"] .tb-crumb,
+html[data-theme="dark"] .mac-stat-pill {
+  background: #1B1E26;
+  color: var(--ink);
+  border-color: #454C5C;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .finder-col-hdr,
+html[data-theme="dark"] .codex-chap-hdr {
+  background: linear-gradient(to bottom, #343947, #262A35);
+  color: var(--ink);
+}
+html[data-theme="dark"] .finder-stage-hdr {
+  background: #252A3A;
+  border-bottom-color: #3A4054;
+  color: #B4C2F0;
+}
+html[data-theme="dark"] .finder-row {
+  border-bottom-color: #2B303C;
+}
+html[data-theme="dark"] .finder-row.roadmap-row {
+  background: #28271B;
+}
+html[data-theme="dark"] .finder-row.active,
+html[data-theme="dark"] .finder-row.roadmap-row.active {
+  background: var(--hilite);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .stack-main,
+html[data-theme="dark"] .codex-scroll,
+html[data-theme="dark"] .drill-canvas {
+  background: #14171E;
+}
+
+html[data-theme="dark"] .hc-card,
+html[data-theme="dark"] .codex-chap-box,
+html[data-theme="dark"] .q-card,
+html[data-theme="dark"] .exam-problem,
+html[data-theme="dark"] .sb-panel {
+  border-color: #454C5C;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+html[data-theme="dark"] .hc-title-block,
+html[data-theme="dark"] .lec-sec-hdr,
+html[data-theme="dark"] .ep-hdr {
+  border-bottom-color: #454C5C;
+}
+
+html[data-theme="dark"] .rm-stage {
+  background: #191C24;
+  border-color: #454C5C;
+}
+html[data-theme="dark"] .rm-node {
+  background: #222631;
+  border-color: #4A5163;
+  box-shadow: 2px 2px 0 #0F1117;
+}
+html[data-theme="dark"] .rm-node:hover {
+  background: #2A3044;
+  border-color: #7AB4FF;
+  box-shadow: 2px 2px 0 #4A55C2;
+}
+html[data-theme="dark"] .rm-node-title {
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .decision-table th,
+html[data-theme="dark"] .spec-table th {
+  background: #2A2F3D;
+  color: var(--ink);
+  border-color: #454C5C;
+}
+html[data-theme="dark"] .decision-table td,
+html[data-theme="dark"] .spec-table td {
+  border-color: #3A4050;
+}
+
+html[data-theme="dark"] .atom-formula {
+  background: #171D2B;
+  border-color: #334366;
+  border-left-color: var(--mac-blue);
+  color: var(--ink);
+}
+html[data-theme="dark"] .pitfall-box {
+  background: #2C2614;
+  border-color: #7A6320;
+  color: #EFE6C8;
+}
+html[data-theme="dark"] code.inline-code,
+html[data-theme="dark"] p code,
+html[data-theme="dark"] li code,
+html[data-theme="dark"] td code,
+html[data-theme="dark"] div code {
+  background: #2A2F3D;
+  border-color: #454C5C;
+  color: #DCE6FF;
+}
+
+html[data-theme="dark"] .inline-lab-card {
+  background: #181C28;
+  border-color: #4A55C2;
+}
+html[data-theme="dark"] .inline-lab-hdr h3 {
+  color: #9EB2FF;
+}
+html[data-theme="dark"] .kpi-cell {
+  background: #232834;
+  border-color: #454C5C;
+}
+html[data-theme="dark"] .codex-entry {
+  border-bottom-color: #343947;
+}
+
+html[data-theme="dark"] .mcq-opt {
+  background: #232834;
+  border-color: #454C5C;
+  color: var(--ink);
+}
+html[data-theme="dark"] .mcq-opt:hover {
+  background: #2D344A;
+}
+html[data-theme="dark"] .mcq-opt.correct {
+  background: var(--mac-green-bg);
+  border-color: var(--mac-green);
+}
+html[data-theme="dark"] .mcq-opt.incorrect {
+  background: var(--mac-red-bg);
+  border-color: var(--mac-red);
+}
+html[data-theme="dark"] .calc-answer-box,
+html[data-theme="dark"] .code-fill-box,
+html[data-theme="dark"] .q-explain {
+  background: #232834;
+  border-color: #454C5C;
+}
+html[data-theme="dark"] .code-blank {
+  background: #252B3B;
+  color: #FFFFFF;
+  border-color: #7AB4FF;
+}
+html[data-theme="dark"] .rubric-reveal {
+  background: #162920;
+  border-color: var(--mac-green);
+  color: var(--ink);
+}
+html[data-theme="dark"] .ep-pts,
+html[data-theme="dark"] .hc-tag,
+html[data-theme="dark"] .q-badge {
+  background: #2A2F3D;
+  color: var(--ink);
+  border-color: #4E566B;
+}
+html[data-theme="dark"] .mp-item {
+  color: var(--ink);
+}
+html[data-theme="dark"] .mac-stickies {
+  background: #2D2A1A;
+  color: #F2EAD0;
+  border-color: #6E6230;
+}
+html[data-theme="dark"] .stickies-bar {
+  background: #423C20;
+  color: #F2EAD0;
+}
+html[data-theme="dark"] .stickies-ta,
+html[data-theme="dark"] .clip-item {
+  background: #232013;
+  color: #F2EAD0;
+  border-color: #5C5228;
+}
+
+/* ==========================================================================
    PRINT MODE (CLEAN FORMULA & CODE CODEX)
    ========================================================================== */
 @media print {
