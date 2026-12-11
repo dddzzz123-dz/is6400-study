@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IS6400 · Business Data Analytics</title>
+  <title>IS6400 · Business Data Analytics（非官方复习站）</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='6' y='6' width='88' height='88' fill='%23DDDDDD' stroke='%23000' stroke-width='6'/><text x='50' y='62' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='34' fill='%23000'>6400</text></svg>" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20261208_cd" />
+  <link rel="stylesheet" href="styles.css?v=20261211b" />
 </head>
 <body>
   <!-- CLASSIC MAC OS 9 DESKTOP -->
@@ -17,7 +17,8 @@
     <!-- TOP MAC OS 9 PLATINUM MENU BAR -->
     <header class="mac-menubar" role="menubar">
       <div class="mm-left">
-        <button class="mm-brand-btn" onclick="switchTab('lectures'); selectChapter('MAP');" title="IS6400 课程目录">IS6400</button>
+        <button class="mm-brand-btn" onclick="switchTab('lectures'); selectChapter('MAP');" title="IS6400 课程目录（非官方复习站）">IS6400</button>
+        <button class="unofficial-pill" onclick="startGuide(0)" title="非官方复习站 · 点击查看免责声明与使用指引">非官方复习站</button>
 
         <!-- PRIMARY 4 CONCISE VIEWS -->
         <nav class="mm-nav">
@@ -48,6 +49,8 @@
         <button class="mac-bevel-btn sm" onclick="toggleDrawer()" title="笔记">
           笔记 (<span id="notes-count">0</span>)
         </button>
+
+        <button class="mac-bevel-btn sm" id="open-guide-btn" onclick="startGuide(0)" title="查看非官方免责声明与网站使用指引">? 指引</button>
 
         <div class="mac-seg" title="全局进度存档与读档（含讲义完成度、题库记录、真题作答与笔记）">
           <button class="mac-seg-btn" onclick="exportProgress()">存档</button>
@@ -80,7 +83,7 @@
           <button class="mac-box close-box" onclick="switchTab('lectures'); selectChapter('MAP');" title="课程目录"></button>
           <div class="mac-stripes"></div>
           <div class="mac-win-title">
-            <span id="win-title-text">IS6400 · 讲义</span>
+            <span id="win-title-text">IS6400 · 讲义（非官方复习站）</span>
           </div>
           <div class="mac-stripes"></div>
           <button class="mac-box zoom-box" onclick="toggleFullScreen()" title="全屏 / 还原"></button>
@@ -282,6 +285,32 @@
       </div>
     </aside>
 
+    <!-- FIRST-VISIT INTERACTIVE USER GUIDE & DISCLAIMER (MAC OS 9 PLATINUM DIALOG) -->
+    <div class="tour-overlay" id="tour-overlay" aria-hidden="true">
+      <div class="tour-ring" id="tour-ring"></div>
+      <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+        <div class="mac-titlebar tour-titlebar">
+          <button class="mac-box close-box" id="tour-close-btn" onclick="closeGuide(true)" title="关闭指引 (Esc)"></button>
+          <div class="mac-stripes"></div>
+          <div class="mac-win-title"><span id="tour-title">IS6400 · 非官方复习站</span></div>
+          <div class="mac-stripes"></div>
+        </div>
+        <div class="tour-body">
+          <div class="tour-step-badge" id="tour-step-badge">免责声明 · 1 / 2</div>
+          <div class="tour-heading" id="tour-heading"></div>
+          <div class="tour-desc" id="tour-desc"></div>
+          <div class="tour-tip" id="tour-tip"></div>
+        </div>
+        <div class="tour-footer">
+          <button class="mac-bevel-btn sm" id="tour-skip-btn" onclick="closeGuide(true)">跳过指引</button>
+          <div class="tour-nav-btns">
+            <button class="mac-bevel-btn sm" id="tour-prev-btn" onclick="prevGuideStep()">◀ 上一步</button>
+            <button class="mac-bevel-btn sm default-ring" id="tour-next-btn" onclick="nextGuideStep()">下一步 ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script src="data_atoms.js?v=20261208_cd"></script>
@@ -289,6 +318,6 @@
   <script src="data_drills.js?v=20261208_cd"></script>
   <script src="data_exams.js?v=20261208_cd"></script>
   <script src="sandbox.js?v=20261208_cd"></script>
-  <script src="app.js?v=20261208_cd"></script>
+  <script src="app.js?v=20261211b"></script>
 </body>
 </html>

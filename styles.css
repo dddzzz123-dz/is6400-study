@@ -1717,11 +1717,206 @@ html[data-theme="dark"] .clip-item {
 }
 
 /* ==========================================================================
+   UNOFFICIAL DISCLAIMER & INTERACTIVE USER GUIDE (MAC OS 9 PLATINUM)
+   ========================================================================== */
+.unofficial-pill {
+  appearance: none;
+  background: var(--mac-amber-bg);
+  color: var(--mac-amber);
+  border: 1px solid var(--mac-amber);
+  border-radius: 2px;
+  font-family: var(--font-sys);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.unofficial-pill:hover {
+  background: var(--mac-yellow);
+  color: var(--black);
+  border-color: var(--black);
+}
+
+.unofficial-banner {
+  background: var(--mac-amber-bg);
+  border: 1px solid var(--mac-amber);
+  border-left: 4px solid var(--mac-amber);
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.12);
+}
+.ub-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ub-title {
+  font-weight: 700;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--mac-amber);
+}
+
+.analysis-disclaimer {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--ink-dim);
+}
+
+.tour-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+}
+.tour-overlay.open {
+  display: block;
+}
+.tour-overlay.open.centered {
+  background: rgba(0, 0, 0, 0.54);
+}
+.tour-ring {
+  position: fixed;
+  border: 2.5px solid #FFE600;
+  box-shadow: 0 0 0 2px var(--hilite), 0 0 0 9999px rgba(0, 0, 0, 0.48);
+  pointer-events: none;
+  transition: top 0.18s ease, left 0.18s ease, width 0.18s ease, height 0.18s ease;
+  z-index: 301;
+}
+.tour-card {
+  position: fixed;
+  width: min(420px, calc(100vw - 24px));
+  background: var(--plat-bg);
+  border: 2px solid var(--black);
+  box-shadow: inset 1px 1px 0 var(--white), inset -1px -1px 0 var(--plat-dark), 5px 5px 0 rgba(0, 0, 0, 0.45);
+  z-index: 302;
+}
+.tour-titlebar {
+  height: 24px;
+}
+.tour-body {
+  background: var(--paper);
+  border: 1px solid var(--plat-dark);
+  box-shadow: inset 1px 1px 0 #C4C4C4;
+  margin: 8px 8px 6px;
+  padding: 13px 15px;
+}
+.tour-step-badge {
+  display: inline-block;
+  background: var(--hilite-soft);
+  border: 1px solid var(--hilite);
+  color: var(--hilite);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 1px 8px;
+  margin-bottom: 8px;
+}
+.tour-step-badge.warn {
+  background: var(--mac-red-bg);
+  border-color: var(--mac-red);
+  color: var(--mac-red);
+}
+.tour-heading {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 7px;
+}
+.tour-desc {
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: var(--ink);
+  margin-bottom: 9px;
+}
+.tour-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.tour-tip {
+  background: var(--mac-amber-bg);
+  border: 1px solid var(--mac-amber);
+  padding: 7px 10px;
+  font-size: 0.79rem;
+  line-height: 1.55;
+  color: var(--mac-amber);
+}
+.tour-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 10px 9px;
+}
+.tour-nav-btns {
+  display: flex;
+  gap: 6px;
+}
+
+/* Dark theme overrides for disclaimer & tour */
+html[data-theme="dark"] .unofficial-pill {
+  background: #332914;
+  color: #F6CF7D;
+  border-color: #8C6D24;
+}
+html[data-theme="dark"] .unofficial-pill:hover {
+  background: #473818;
+  color: #FFE9B0;
+  border-color: #C79D3A;
+}
+html[data-theme="dark"] .unofficial-banner {
+  background: #2C2614;
+  border-color: #7A6320;
+  border-left-color: #C79D3A;
+}
+html[data-theme="dark"] .ub-title {
+  color: #F6CF7D;
+}
+html[data-theme="dark"] .ub-text {
+  color: #EAE1C6;
+}
+html[data-theme="dark"] .tour-card {
+  background: #252933;
+  border-color: #5C6478;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.65);
+}
+html[data-theme="dark"] .tour-body {
+  background: #1A1D24;
+  border-color: #3F4554;
+  box-shadow: none;
+}
+html[data-theme="dark"] .tour-step-badge {
+  background: #232C4A;
+  border-color: #5B72C7;
+  color: #B4C6FF;
+}
+html[data-theme="dark"] .tour-step-badge.warn {
+  background: #3A1D1D;
+  border-color: #C75B5B;
+  color: #FFB4B4;
+}
+html[data-theme="dark"] .tour-tip {
+  background: #2C2614;
+  border-color: #7A6320;
+  color: #F3E5BA;
+}
+
+/* ==========================================================================
    PRINT MODE (CLEAN FORMULA & CODE CODEX)
    ========================================================================== */
 @media print {
   body { overflow: visible !important; background: #FFF !important; font-size: 11px !important; }
-  .mac-menubar, .mac-titlebar, .mac-infobar, .mac-toolbar, .finder-sidebar, .mac-stickies, .copy-code-btn {
+  .mac-menubar, .mac-titlebar, .mac-infobar, .mac-toolbar, .finder-sidebar, .mac-stickies, .copy-code-btn, .tour-overlay {
     display: none !important;
   }
   .mac-desktop, .mac-workspace, .mac-window, .mac-pane.active, .codex-scroll, .hypercard-canvas {

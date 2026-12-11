@@ -35,7 +35,8 @@ const DEFAULT_STATE = {
   examDrafts: {},
   examRevealed: {},
   freeNote: '',
-  clips: []
+  clips: [],
+  seenGuide: false
 };
 
 const CHAPTER_INLINE_LABS = {
@@ -274,10 +275,10 @@ function switchTab(tab) {
   document.querySelectorAll('.mac-pane').forEach(p => p.classList.toggle('active', p.id === `pane-${tab}`));
 
   const titles = {
-    lectures: 'IS6400 · 讲义',
-    codex:    'IS6400 · 公式 & 代码 (W01–W11)',
-    drills:   'IS6400 · 题库',
-    exams:    'IS6400 · 真题'
+    lectures: 'IS6400 · 讲义（非官方复习站）',
+    codex:    'IS6400 · 公式 & 代码 W01–W11（非官方复习站）',
+    drills:   'IS6400 · 题库（非官方复习站）',
+    exams:    'IS6400 · 真题（非官方复习站）'
   };
   const titleEl = document.getElementById('win-title-text');
   if (titleEl) titleEl.textContent = titles[tab] || titles.lectures;
@@ -438,6 +439,13 @@ function renderRoadmapCard() {
   };
 
   return `
+    <div class="unofficial-banner">
+      <div class="ub-top">
+        <span class="ub-title">⚠ 非官方复习站：个人结合 AI 整理，与 CityU 及课程团队无关；内容与参考答案以 Canvas 原始课件与官方通知为准。</span>
+        <button class="mac-bevel-btn xs" onclick="startGuide(0)">? 使用指引</button>
+      </div>
+    </div>
+
     <div class="hc-card">
       <div class="lec-sec-hdr">
         <h2>课程目录</h2>
@@ -1122,7 +1130,7 @@ function renderDrills() {
       ${res ? `
         <div class="q-explain ${res.status === 'solved' ? 'ok' : 'err'}">
           <div style="font-weight:700;margin-bottom:5px;color:${res.status === 'solved' ? 'var(--mac-green)' : 'var(--mac-red)'}">
-            ${res.status === 'solved' ? '✓ 回答正确' : `✕ 标准答案：${formatStandardAns(q)}`}
+            ${res.status === 'solved' ? '✓ 回答正确' : `✕ 参考答案：${formatStandardAns(q)}`}
           </div>
           <div class="lang-en" style="margin-bottom:4px;">${fmtRich(q.explainEn)}</div>
           <div class="lang-zh" style="color:var(--ink-2);">${fmtRich(q.explainZh)}</div>
@@ -1589,6 +1597,168 @@ function resetProgress() {
   initApp();
 }
 
+/* ==========================================================================
+   FIRST-VISIT INTERACTIVE USER GUIDE & UNOFFICIAL DISCLAIMER
+   ========================================================================== */
+const GUIDE_STEPS = [
+  {
+    selector: null,
+    place: 'center',
+    isDisclaimer: true,
+    title: 'IS6400 · 非官方复习站',
+    badge: '免责声明 · 1 / 2',
+    nextLabel: '我已知晓，看实用技巧 ▶',
+    heading: '非官方复习站 · 使用前声明',
+    desc: '本站为个人结合 AI 整理的 IS6400 非官方复习站，与香港城市大学（CityU）及授课教师/课程团队无任何官方关系。',
+    tip: '整理与参考答案可能存在疏漏，所有知识点、公式与考试要求请一律以 Canvas 原始课件、Sample Final 及官方通知为准。'
+  },
+  {
+    selector: null,
+    place: 'center',
+    title: 'IS6400 · 非官方复习站',
+    badge: '实用技巧 · 2 / 2',
+    nextLabel: '开始复习 ✓',
+    heading: '3 个隐藏实用技巧',
+    htmlDesc: '<ol class="tour-list"><li><strong>分屏核对原课件</strong>：讲义与真题里点「PDF / 原卷预览」可在右侧对照老师原文件。</li><li><strong>划词贴便利贴</strong>：选中任意公式或文字可一键加入右上角「笔记」，支持导出 .md。</li><li><strong>本地进度存档</strong>：做题记录存在当前浏览器，换设备前点顶栏「存档 / 读档」备份 .json。</li></ol>',
+    tip: '随时可点顶栏「非官方复习站」或「? 指引」重看本声明与技巧。'
+  }
+];
+
+let guideIdx = 0;
+let guideOpen = false;
+
+function startGuide(stepIdx = 0) {
+  document.getElementById('backup-menu')?.classList.remove('open');
+  if (STATE.activeTab !== 'lectures') switchTab('lectures');
+  document.getElementById('lec-rail')?.classList.remove('collapsed');
+
+  guideIdx = Math.max(0, Math.min(GUIDE_STEPS.length - 1, stepIdx));
+  guideOpen = true;
+  const ov = document.getElementById('tour-overlay');
+  if (ov) {
+    ov.classList.add('open');
+    ov.setAttribute('aria-hidden', 'false');
+  }
+  renderGuideStep();
+}
+
+function closeGuide(markSeen = true) {
+  guideOpen = false;
+  const ov = document.getElementById('tour-overlay');
+  if (ov) {
+    ov.classList.remove('open');
+    ov.setAttribute('aria-hidden', 'true');
+  }
+  if (markSeen && !STATE.seenGuide) {
+    STATE.seenGuide = true;
+    saveState();
+  }
+}
+
+function nextGuideStep() {
+  if (guideIdx >= GUIDE_STEPS.length - 1) {
+    closeGuide(true);
+  } else {
+    guideIdx += 1;
+    renderGuideStep();
+  }
+}
+
+function prevGuideStep() {
+  if (guideIdx > 0) {
+    guideIdx -= 1;
+    renderGuideStep();
+  }
+}
+
+function renderGuideStep() {
+  if (!guideOpen) return;
+  const step = GUIDE_STEPS[guideIdx];
+  const ov = document.getElementById('tour-overlay');
+  const ring = document.getElementById('tour-ring');
+  const card = document.getElementById('tour-card');
+  const target = step.selector ? document.querySelector(step.selector) : null;
+  if (!ring || !card) return;
+
+  document.getElementById('tour-title').textContent = step.title || 'IS6400 · 使用指引（非官方自制复习站）';
+  const badgeEl = document.getElementById('tour-step-badge');
+  badgeEl.textContent = step.badge || `使用指引 · ${guideIdx + 1} / ${GUIDE_STEPS.length}`;
+  badgeEl.classList.toggle('warn', Boolean(step.isDisclaimer));
+  document.getElementById('tour-heading').textContent = step.heading;
+  const descEl = document.getElementById('tour-desc');
+  if (step.htmlDesc) descEl.innerHTML = step.htmlDesc;
+  else descEl.textContent = step.desc || '';
+  document.getElementById('tour-tip').textContent = step.tip;
+
+  const prevBtn = document.getElementById('tour-prev-btn');
+  const nextBtn = document.getElementById('tour-next-btn');
+  if (prevBtn) prevBtn.style.display = guideIdx === 0 ? 'none' : 'inline-flex';
+  if (nextBtn) nextBtn.textContent = step.nextLabel || (guideIdx === GUIDE_STEPS.length - 1 ? '开始复习 ✓' : '下一步 ▶');
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const isCenter = step.place === 'center' || !target;
+  if (ov) ov.classList.toggle('centered', isCenter);
+
+  let rect = { left: vw / 2 - 100, top: vh / 2 - 50, width: 200, height: 100, right: vw / 2 + 100, bottom: vh / 2 + 50 };
+  if (isCenter) {
+    ring.style.display = 'none';
+  } else {
+    ring.style.display = 'block';
+    rect = target.getBoundingClientRect();
+    const pad = 2;
+    const rLeft = Math.max(0, rect.left - pad);
+    const rTop = Math.max(0, rect.top - pad);
+    const rWidth = Math.min(vw - rLeft, rect.width + pad * 2);
+    const rHeight = Math.min(vh - rTop, rect.height + pad * 2);
+    ring.style.left = `${Math.round(rLeft)}px`;
+    ring.style.top = `${Math.round(rTop)}px`;
+    ring.style.width = `${Math.round(rWidth)}px`;
+    ring.style.height = `${Math.round(rHeight)}px`;
+  }
+
+  const cw = card.offsetWidth || 400;
+  const ch = card.offsetHeight || 240;
+  const gap = 14;
+  let left = (vw - cw) / 2;
+  let top = (vh - ch) / 2;
+
+  if (step.place === 'below') {
+    left = Math.max(12, Math.min(vw - cw - 12, rect.left + (rect.width - cw) / 2));
+    top = rect.bottom + gap;
+    if (top + ch > vh - 12) top = Math.max(12, rect.top - ch - gap);
+  } else if (step.place === 'below-right') {
+    left = vw - cw - 16;
+    top = rect.bottom + gap;
+  } else if (step.place === 'right') {
+    left = rect.right + gap;
+    top = rect.top + 36;
+    if (left + cw > vw - 12) {
+      left = Math.max(12, (vw - cw) / 2);
+      top = Math.min(vh - ch - 24, Math.max(60, rect.top + 40));
+    }
+  } else if (step.place === 'center-over') {
+    left = rect.left + (rect.width - cw) / 2;
+    top = rect.top + Math.min(90, Math.max(24, (rect.height - ch) / 2));
+  }
+
+  left = Math.max(12, Math.min(vw - cw - 12, left));
+  top = Math.max(12, Math.min(vh - ch - 12, top));
+  card.style.left = `${Math.round(left)}px`;
+  card.style.top = `${Math.round(top)}px`;
+}
+
+window.addEventListener('resize', () => {
+  if (guideOpen) renderGuideStep();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && guideOpen) {
+    e.preventDefault();
+    closeGuide(true);
+  }
+});
+
 let _countdownTimer = null;
 function initApp() {
   updateExamCountdown();
@@ -1598,6 +1768,9 @@ function initApp() {
   updateGlobalDrillBadge();
   renderNotesDrawer();
   switchTab(STATE.activeTab || 'lectures');
+  if (!STATE.seenGuide) {
+    setTimeout(() => startGuide(0), 250);
+  }
 }
 
 window.addEventListener('DOMContentLoaded', () => {
