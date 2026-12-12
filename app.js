@@ -36,6 +36,9 @@ const DEFAULT_STATE = {
   examRevealed: {},
   freeNote: '',
   clips: [],
+  wordbook: [],
+  inspOpen: true,
+  inspTab: 'concepts',
   seenGuide: false
 };
 
@@ -112,6 +115,37 @@ function fmtRich(s) {
   return String(s)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+}
+
+let _glossaryRegex = null;
+function getGlossaryRegex() {
+  if (_glossaryRegex !== null) return _glossaryRegex;
+  const keys = Object.keys(window.IS6400_GLOSSARY || {})
+    .filter(k => k.length >= 3 && /^[a-z0-9][a-z0-9\-\s/+]*$/i.test(k))
+    .sort((a, b) => b.length - a.length);
+  if (!keys.length) { _glossaryRegex = false; return false; }
+  const escaped = keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  _glossaryRegex = new RegExp(`(?<![A-Za-z0-9-])(${escaped.join('|')})(?![A-Za-z0-9-+])`, 'gi');
+  return _glossaryRegex;
+}
+
+function fmtRichTerms(s) {
+  const html = fmtRich(s);
+  const re = getGlossaryRegex();
+  if (!re) return html;
+  // Split around <pre>, <code>, HTML tags, and KaTeX $...$ / $$...$$ so only prose is decorated
+  const parts = html.split(/(<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>|<[^>]+>|\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
+  return parts.map((seg, i) => {
+    if (i % 2 === 1 || !seg) return seg;
+    return seg.replace(re, match => {
+      const key = match.toLowerCase();
+      return `<span class="g-term" data-term="${escHtml(key)}" onclick="inspectTerm('${escHtml(key)}', event)">${match}</span>`;
+    });
+  }).join('');
+}
+
+function escWithTerms(s) {
+  return fmtRichTerms(escHtml(s));
 }
 
 function renderMathInPage(el) {
@@ -287,6 +321,8 @@ function switchTab(tab) {
   else if (tab === 'codex') renderCodex();
   else if (tab === 'drills') renderDrills();
   else if (tab === 'exams') renderExams();
+  syncInspectorLayout();
+  renderInspector();
 }
 
 function copyCodeText(btn, encoded) {
@@ -399,6 +435,7 @@ function syncPdfPaneUI(forceReloadPage) {
   } else {
     unmountPdfIframe();
   }
+  syncInspectorLayout();
 }
 
 function jumpToChapterDrills(weekCode) {
@@ -601,6 +638,8 @@ function renderLectures() {
     unmountPdfIframe();
     content.innerHTML = renderRoadmapCard();
     renderMathInPage(content);
+    syncInspectorLayout();
+    renderInspector();
     return;
   }
 
@@ -638,31 +677,30 @@ function renderLectures() {
         <div class="hc-kicker">
           <span>${lec.code} · ${escHtml(stageObj ? stageObj.title : lec.stage)}</span>
         </div>
-        <h1 class="lang-en">${escHtml(lec.titleEn)}</h1>
-        <div class="hc-subtitle lang-zh">${escHtml(lec.titleZh)}</div>
+        <h1 class="lang-zh">${escWithTerms(lec.titleZh)}</h1>
+        <div class="hc-subtitle lang-en">${escWithTerms(lec.titleEn)}</div>
       </div>
 
       ${lec.sections.map(sec => `
         <div style="margin-bottom:20px;">
           <div class="lec-sec-hdr">
             <h2>
-              <span class="lang-en">${escHtml(sec.titleEn)}</span>
-              <span class="lang-zh"> · ${escHtml(sec.titleZh)}</span>
+              <span class="lang-zh">${escWithTerms(sec.titleZh)}</span><span class="lang-zh lang-en"> · </span><span class="lang-en">${escWithTerms(sec.titleEn)}</span>
             </h2>
             ${sec.slide ? `<button class="mac-bevel-btn xs ${STATE.pdfOpen && STATE.pdfPage === sec.slide ? 'active' : ''}" data-slide-btn="${sec.slide}" onclick="openSlideAt(${sec.slide})">Slide #${sec.slide}</button>` : ''}
           </div>
           ${(sec.paragraphs || []).map(p => `
             <div class="bi-p">
-              <div class="bi-en lang-en">${fmtRich(p.en)}</div>
-              <div class="bi-zh lang-zh">${fmtRich(p.zh)}</div>
+              <div class="bi-en lang-en">${fmtRichTerms(p.en)}</div>
+              <div class="bi-zh lang-zh">${fmtRichTerms(p.zh)}</div>
             </div>
           `).join('')}
           ${sec.formula ? `<div class="atom-formula">${sec.formula}</div>` : ''}
           ${sec.table ? `
             <table class="spec-table">
-              <thead><tr>${sec.table.headers.map(h => `<th>${fmtRich(h)}</th>`).join('')}</tr></thead>
+              <thead><tr>${sec.table.headers.map(h => `<th>${fmtRichTerms(h)}</th>`).join('')}</tr></thead>
               <tbody>
-                ${sec.table.rows.map(r => `<tr>${r.map(cell => `<td>${fmtRich(cell)}</td>`).join('')}</tr>`).join('')}
+                ${sec.table.rows.map(r => `<tr>${r.map(cell => `<td>${fmtRichTerms(cell)}</td>`).join('')}</tr>`).join('')}
               </tbody>
             </table>
           ` : ''}
@@ -672,7 +710,7 @@ function renderLectures() {
               <pre>${escHtml(sec.code)}</pre>
             </div>
           ` : ''}
-          ${sec.pitfall ? `<div class="pitfall-box"><strong>注：</strong>${fmtRich(sec.pitfall)}</div>` : ''}
+          ${sec.pitfall ? `<div class="pitfall-box"><strong>注：</strong>${fmtRichTerms(sec.pitfall)}</div>` : ''}
         </div>
       `).join('')}
     </div>
@@ -701,7 +739,7 @@ function renderLectures() {
         ${chapterSpecs.map(sp => `
           <div class="codex-entry" style="padding:10px 0;">
             <div class="ce-top">
-              <span class="ce-title">${escHtml(sp.titleZh)} <span class="lang-en" style="font-weight:400;color:var(--ink-dim);">(${escHtml(sp.titleEn)})</span></span>
+              <span class="ce-title">${escWithTerms(sp.titleZh)} <span class="lang-en" style="font-weight:400;color:var(--ink-dim);">(${escWithTerms(sp.titleEn)})</span></span>
             </div>
             <div class="ce-cols">
               <div class="atom-formula" style="margin:0;">${sp.formula}</div>
@@ -710,7 +748,7 @@ function renderLectures() {
                 <pre>${escHtml(sp.code)}</pre>
               </div>
             </div>
-            <div class="ce-note">${fmtRich(sp.cueZh)}</div>
+            <div class="ce-note">${fmtRichTerms(sp.cueZh)}</div>
           </div>
         `).join('')}
       </div>
@@ -722,6 +760,8 @@ function renderLectures() {
   }
   renderMathInPage(content);
   content.scrollTop = 0;
+  syncInspectorLayout();
+  if (STATE.inspTab === 'concepts') renderInspector();
 }
 
 let _pdfNavNonce = 0;
@@ -811,8 +851,8 @@ function renderCodex() {
         <div class="codex-chap-hdr">
           <h2>
             <span class="chap-pill">${w}</span>
-            <span>${escHtml(lec ? lec.titleZh : w)}</span>
-            <span class="lang-en" style="font-weight:400;font-size:0.84rem;color:var(--ink-2);">· ${escHtml(lec ? lec.titleEn : '')}</span>
+            <span>${escWithTerms(lec ? lec.titleZh : w)}</span>
+            <span class="lang-en" style="font-weight:400;font-size:0.84rem;color:var(--ink-2);">· ${escWithTerms(lec ? lec.titleEn : '')}</span>
           </h2>
           <button class="mac-bevel-btn xs" onclick="selectChapter('${w}')">打开本章讲义 ↗</button>
         </div>
@@ -821,8 +861,8 @@ function renderCodex() {
           <div class="codex-entry">
             <div class="ce-top">
               <span class="ce-title">
-                <span class="lang-zh">${escHtml(it.titleZh)}</span>
-                <span class="lang-en"> · ${escHtml(it.titleEn)}</span>
+                <span class="lang-zh">${escWithTerms(it.titleZh)}</span>
+                <span class="lang-en"> · ${escWithTerms(it.titleEn)}</span>
               </span>
               <span class="mono-sm" style="color:var(--ink-dim);">${escHtml(it.outputEx)}</span>
             </div>
@@ -836,8 +876,8 @@ function renderCodex() {
               ` : ''}
             </div>
             <div class="ce-note">
-              <div class="lang-zh">${fmtRich(it.cueZh)}</div>
-              <div class="lang-en" style="color:var(--ink-dim);">${fmtRich(it.cueEn)}</div>
+              <div class="lang-zh" style="color:var(--ink);">${fmtRichTerms(it.cueZh)}</div>
+              <div class="lang-en" style="color:var(--ink);">${fmtRichTerms(it.cueEn)}</div>
             </div>
           </div>
         `).join('')}
@@ -1005,6 +1045,7 @@ function syncDrillPdfPaneUI(forceReload) {
   } else {
     unmountHost('drill-pdf-host');
   }
+  syncInspectorLayout();
 }
 
 function updateGlobalDrillBadge() {
@@ -1115,8 +1156,8 @@ function renderDrills() {
       </div>
 
       <div class="q-stem">
-        <div class="lang-en">${fmtRich(q.stemEn)}</div>
-        <div class="q-stem-zh lang-zh">${fmtRich(q.stemZh)}</div>
+        <div class="lang-en">${fmtRichTerms(q.stemEn)}</div>
+        <div class="q-stem-zh lang-zh">${fmtRichTerms(q.stemZh)}</div>
       </div>
 
       ${interactionHtml}
@@ -1132,8 +1173,10 @@ function renderDrills() {
           <div style="font-weight:700;margin-bottom:5px;color:${res.status === 'solved' ? 'var(--mac-green)' : 'var(--mac-red)'}">
             ${res.status === 'solved' ? '✓ 回答正确' : `✕ 参考答案：${formatStandardAns(q)}`}
           </div>
-          <div class="lang-en" style="margin-bottom:4px;">${fmtRich(q.explainEn)}</div>
-          <div class="lang-zh" style="color:var(--ink-2);">${fmtRich(q.explainZh)}</div>
+          <div class="q-explain-pair">
+            <div class="lang-zh">${fmtRichTerms(q.explainZh)}</div>
+            <div class="lang-en">${fmtRichTerms(q.explainEn)}</div>
+          </div>
         </div>
       ` : ''}
     </article>
@@ -1141,6 +1184,7 @@ function renderDrills() {
 
   renderMathInPage(stage);
   syncDrillPdfPaneUI(false);
+  if (STATE.inspTab === 'concepts') renderInspector();
 }
 
 function formatStandardAns(q) {
@@ -1308,6 +1352,7 @@ function syncExamPdfPaneUI(forceReload) {
   } else {
     unmountHost('exam-pdf-host');
   }
+  syncInspectorLayout();
 }
 
 function renderExams() {
@@ -1352,7 +1397,7 @@ function renderExams() {
         <article class="exam-problem">
           <div class="ep-hdr">
             <span class="ep-num">${escHtml(p.num)}</span>
-            <h2 class="ep-title">${escHtml(p.title)}</h2>
+            <h2 class="ep-title">${escWithTerms(p.title)}</h2>
             <div class="tb-group">
               ${(p.samplePages || []).map(sp => `
                 <button class="mac-bevel-btn xs ${STATE.examPdfOpen && STATE.examPdfPage === sp.page ? 'active' : ''}" data-exam-page="${sp.page}" onclick="openExamSampleAt(${sp.page})">${escHtml(sp.label)}</button>
@@ -1361,8 +1406,8 @@ function renderExams() {
             </div>
           </div>
           <div class="bi-p">
-            <div class="bi-en lang-en">${fmtRich(p.contextEn)}</div>
-            <div class="bi-zh lang-zh">${fmtRich(p.contextZh)}</div>
+            <div class="bi-en lang-en">${fmtRichTerms(p.contextEn)}</div>
+            <div class="bi-zh lang-zh">${fmtRichTerms(p.contextZh)}</div>
           </div>
 
           ${p.subs.map(sq => {
@@ -1370,9 +1415,9 @@ function renderExams() {
             const shown = !!STATE.examRevealed[sq.id];
             return `
               <div class="sub-q">
-                <div style="font-weight:700;">
-                  <div class="lang-en">${fmtRich(sq.qEn)}</div>
-                  <div class="lang-zh" style="color:var(--ink-2);font-weight:600;">${fmtRich(sq.qZh)}</div>
+                <div class="sub-q-title">
+                  <div class="lang-zh">${fmtRichTerms(sq.qZh)}</div>
+                  <div class="lang-en">${fmtRichTerms(sq.qEn)}</div>
                 </div>
                 <textarea class="exam-draft" placeholder="作答区..." oninput="saveExamDraft('${sq.id}', this.value)">${escHtml(draft)}</textarea>
                 <div style="margin-top:6px;">
@@ -1380,7 +1425,7 @@ function renderExams() {
                     ${shown ? '收起答案' : '参考答案'}
                   </button>
                 </div>
-                ${shown ? `<div class="rubric-reveal">${fmtRich(sq.rubric)}</div>` : ''}
+                ${shown ? `<div class="rubric-reveal">${fmtRichTerms(sq.rubric)}</div>` : ''}
               </div>
             `;
           }).join('')}
@@ -1434,11 +1479,400 @@ function updateTimerDisplay() {
 }
 
 /* ==========================================================================
-   MAC OS STICKIES, SELECTION CAPTURE & BACKUP
+   MAC OS STICKIES, OFFLINE DICTIONARY, WORDBOOK & BACKUP
    ========================================================================== */
-function toggleDrawer() {
-  document.getElementById('notes-drawer')?.classList.toggle('hidden');
-  renderNotesDrawer();
+let activeStickiesTab = 'notes';
+let activeWbFilter = 'mine';
+let popoverLookupData = null;
+
+const SYMBOL_ALIASES = {
+  'σ': 'σ (sigma)', 'sigma': 'σ (sigma)',
+  'Σ': 'Σ (summation)', 'summation': 'Σ (summation)',
+  'α': 'α (alpha)', 'alpha': 'α (alpha)',
+  'β': 'β (beta)', 'beta': 'β (beta)',
+  'γ': 'γ (gamma)', 'gamma': 'γ (gamma)',
+  'λ': 'λ (lambda)', 'lambda': 'λ (lambda)',
+  'η': 'η / ρ (learning rate)', 'eta': 'η / ρ (learning rate)', 'ρ': 'η / ρ (learning rate)', 'rho': 'η / ρ (learning rate)', 'learning rate': 'η / ρ (learning rate)',
+  '∇': '∇ (nabla / gradient)', 'nabla': '∇ (nabla / gradient)',
+  'θ': 'θ (theta)', 'theta': 'θ (theta)',
+  'μ': 'μ (mu)', 'mu': 'μ (mu)',
+  'ŷ': 'ŷ (y-hat)', 'y-hat': 'ŷ (y-hat)', 'yhat': 'ŷ (y-hat)',
+  'Δ': 'Δ (delta)', 'delta': 'Δ (delta)',
+  'ε': 'ε (epsilon)', 'epsilon': 'ε (epsilon)',
+  'φ': 'φ (phi)', 'phi': 'φ (phi)',
+  'norm': '‖·‖ (norm)',
+  'indicator': 'I(·) (indicator)',
+  'eigenvalue': 'eigenvalues',
+  'eigenvectors': 'eigenvector'
+};
+
+function lookupOfflineTerm(rawText) {
+  const rawTrim = String(rawText || '').trim();
+  if (!rawTrim) return null;
+  const gloss = window.IS6400_GLOSSARY || {};
+  const dict = window.IS6400_DICT || {};
+
+  // Direct symbol / exact glossary key match first (supports Greek letters like σ, Σ, λ, Δ, ∇)
+  const symMapped = SYMBOL_ALIASES[rawTrim] || SYMBOL_ALIASES[rawTrim.toLowerCase()];
+  if (symMapped && gloss[symMapped.toLowerCase()]) {
+    const gKey = symMapped.toLowerCase();
+    const gHit = gloss[gKey];
+    return {
+      word: symMapped,
+      key: gKey,
+      ipa: '',
+      glossZh: gHit.zh || '',
+      glossDef: gHit.def || '',
+      glossSym: gHit.sym || '',
+      glossTip: gHit.tip || '',
+      week: gHit.isSym ? '符号' : (gHit.w || ''),
+      dictZh: '',
+      found: true
+    };
+  }
+  if (gloss[rawTrim.toLowerCase()]) {
+    const gKey = rawTrim.toLowerCase();
+    const gHit = gloss[gKey];
+    const dHit = dict[gKey];
+    return {
+      word: rawTrim,
+      key: gKey,
+      ipa: dHit?.p || '',
+      glossZh: gHit.zh || '',
+      glossDef: gHit.def || '',
+      glossSym: gHit.sym || '',
+      glossTip: gHit.tip || '',
+      week: gHit.isSym ? '符号' : (gHit.w || ''),
+      dictZh: dHit?.z || '',
+      found: true
+    };
+  }
+
+  const raw = rawTrim.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '');
+  if (!raw) return null;
+  const low = raw.toLowerCase().replace(/\s+/g, ' ');
+
+  const candidates = [low, low.replace(/\s+/g, '-')];
+  // Simple English lemmatization for single words
+  if (!low.includes(' ')) {
+    const sufs = ['s', 'es', 'd', 'ed', 'ing', 'ly', 'er', 'est'];
+    for (const suf of sufs) {
+      if (low.endsWith(suf) && low.length - suf.length >= 3) {
+        const b = low.slice(0, -suf.length);
+        candidates.push(b);
+        if (['ed', 'ing', 'er', 'est'].includes(suf)) candidates.push(b + 'e');
+        if (['es', 'ed'].includes(suf) && b.endsWith('i')) candidates.push(b.slice(0, -1) + 'y');
+        if (['es', 'ed', 'ing'].includes(suf) && b.length >= 4 && b[b.length - 1] === b[b.length - 2]) {
+          candidates.push(b.slice(0, -1));
+        }
+      }
+    }
+  }
+
+  let gHit = null;
+  let gKey = '';
+  for (const c of candidates) {
+    const alias = SYMBOL_ALIASES[c];
+    const k = alias ? alias.toLowerCase() : c;
+    if (gloss[k]) { gHit = gloss[k]; gKey = k; break; }
+  }
+
+  let dHit = null;
+  let dKey = '';
+  for (const c of candidates) {
+    if (dict[c]) { dHit = dict[c]; dKey = c; break; }
+  }
+
+  // Fallback for multi-word phrases: check hyphenated or individual words in glossary
+  if (!gHit && !dHit && low.includes(' ')) {
+    const parts = low.split(/[\s\-]+/).filter(Boolean);
+    for (const p of parts) {
+      if (gloss[p]) { gHit = gloss[p]; gKey = p; break; }
+    }
+    if (!gHit) {
+      for (const p of parts) {
+        if (dict[p]) { dHit = dict[p]; dKey = p; break; }
+      }
+    }
+  }
+
+  return {
+    word: raw,
+    key: (gKey || dKey || low).toLowerCase(),
+    ipa: dHit?.p || '',
+    glossZh: gHit?.zh || '',
+    glossDef: gHit?.def || '',
+    glossSym: gHit?.sym || '',
+    glossTip: gHit?.tip || '',
+    week: gHit?.isSym ? '符号' : (gHit?.w || ''),
+    dictZh: dHit?.z || '',
+    found: Boolean(gHit || dHit)
+  };
+}
+
+function isLookupEligible(txt) {
+  if (!txt) return false;
+  if (SYMBOL_ALIASES[txt] || SYMBOL_ALIASES[txt.toLowerCase()]) return true;
+  if (txt.length < 2 || txt.length > 36) return false;
+  if (!/^[A-Za-z][A-Za-z0-9\-\s/]*$/.test(txt)) return false;
+  const words = txt.trim().split(/\s+/);
+  return words.length <= 3;
+}
+
+function speakWord(word) {
+  if (!word || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = 'en-US';
+    u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+
+function speakPopoverWord() {
+  if (popoverLookupData?.word) speakWord(popoverLookupData.word);
+}
+
+function isInWordbook(wordKey) {
+  const k = String(wordKey || '').toLowerCase();
+  return (STATE.wordbook || []).some(item => item.key === k);
+}
+
+function showDictPopover(rawText, clientX, clientY) {
+  const info = lookupOfflineTerm(rawText);
+  if (!info) return;
+  popoverLookupData = info;
+
+  const pop = document.getElementById('dict-popover');
+  if (!pop) return;
+  document.getElementById('dp-word').textContent = info.word;
+  document.getElementById('dp-ipa').textContent = info.ipa ? `/${info.ipa}/` : '';
+  const tagEl = document.getElementById('dp-tag');
+  if (info.week) {
+    tagEl.textContent = info.week;
+    tagEl.hidden = false;
+  } else {
+    tagEl.hidden = true;
+  }
+
+  const body = document.getElementById('dp-body');
+  if (info.found) {
+    let html = '';
+    if (info.glossZh) {
+      html += `<div class="dp-gloss"><div class="dp-gloss-zh">${escHtml(info.glossZh)}</div><div class="dp-gloss-def">${fmtRich(info.glossDef)}</div></div>`;
+    }
+    if (info.glossSym) {
+      html += `<div class="cc-sym">${fmtRich(info.glossSym)}</div>`;
+    }
+    if (info.glossTip) {
+      html += `<div class="cc-tip">💡 ${fmtRich(info.glossTip)}</div>`;
+    }
+    if (info.dictZh && info.dictZh !== info.glossZh) {
+      html += `<div class="dp-dict-z" style="margin-top:5px;">${escHtml(info.dictZh)}</div>`;
+    }
+    body.innerHTML = html;
+  } else {
+    body.innerHTML = `<div class="dp-miss">离线词典未收录「${escHtml(info.word)}」，可直接加入生词本自记或贴入笔记。</div>`;
+  }
+  renderMathInPage(body);
+
+  syncPopoverWbBtn();
+  pop.classList.remove('hidden');
+
+  const pw = pop.offsetWidth || 320;
+  const ph = pop.offsetHeight || 170;
+  let left = clientX + 10;
+  let top = clientY + 14;
+  if (left + pw > window.innerWidth - 12) left = Math.max(12, window.innerWidth - pw - 12);
+  if (top + ph > window.innerHeight - 12) top = Math.max(36, clientY - ph - 14);
+  pop.style.left = `${Math.round(left)}px`;
+  pop.style.top = `${Math.round(top)}px`;
+}
+
+function syncPopoverWbBtn() {
+  const btn = document.getElementById('dp-wb-btn');
+  if (!btn || !popoverLookupData) return;
+  const saved = isInWordbook(popoverLookupData.key);
+  btn.textContent = saved ? '✓ 已在生词本（点击移出）' : '+ 加入生词本';
+  btn.classList.toggle('active', saved);
+}
+
+function hideDictPopover() {
+  document.getElementById('dict-popover')?.classList.add('hidden');
+}
+
+function addOrToggleWord(info) {
+  if (!info) return;
+  STATE.wordbook = STATE.wordbook || [];
+  const idx = STATE.wordbook.findIndex(x => x.key === info.key);
+  if (idx >= 0) {
+    STATE.wordbook.splice(idx, 1);
+  } else {
+    STATE.wordbook.unshift({
+      key: info.key,
+      word: info.word,
+      ipa: info.ipa || '',
+      zh: info.glossZh || info.dictZh || '（待补充释义）',
+      def: info.glossDef || '',
+      week: info.week || '',
+      src: STATE.activeTab === 'lectures' ? STATE.currentChapter : STATE.activeTab.toUpperCase(),
+      mastered: false,
+      ts: Date.now()
+    });
+  }
+  saveState();
+  updateNotesBadge();
+  syncPopoverWbBtn();
+  renderInspector();
+}
+
+function togglePopoverWordbook() {
+  if (!popoverLookupData) return;
+  addOrToggleWord(popoverLookupData);
+}
+
+function capturePopoverToNote() {
+  if (!popoverLookupData) return;
+  const summary = popoverLookupData.glossZh || popoverLookupData.dictZh;
+  pendingSelectionText = summary ? `${popoverLookupData.word} — ${summary}` : popoverLookupData.word;
+  captureSelection();
+  hideDictPopover();
+}
+
+/* ==========================================================================
+   RIGHT DOCKED INSPECTOR SIDEBAR (CONCEPTS · DICT · WORDBOOK · NOTES)
+   ========================================================================== */
+let activeInspEntry = null;
+let conceptScope = 'chapter'; // 'chapter' | 'all'
+let conceptSearchQ = '';
+let dictSearchQ = '';
+let wbSearchQ = '';
+
+function isAnyPdfOpenInActiveTab() {
+  if (STATE.activeTab === 'lectures') return Boolean(STATE.pdfOpen && STATE.currentChapter !== 'MAP');
+  if (STATE.activeTab === 'drills') return Boolean(STATE.drillPdfOpen && STATE.drillPdfPath);
+  if (STATE.activeTab === 'exams') return Boolean(STATE.examPdfOpen);
+  return false;
+}
+
+function isInspectorVisible() {
+  const dock = document.getElementById('insp-dock');
+  if (!dock) return false;
+  return !dock.classList.contains('collapsed') && !dock.classList.contains('pdf-yield');
+}
+
+function syncInspectorLayout() {
+  const dock = document.getElementById('insp-dock');
+  const btn = document.getElementById('insp-toggle-btn');
+  if (!dock) return;
+  const pdfOpen = isAnyPdfOpenInActiveTab();
+  dock.classList.toggle('collapsed', !STATE.inspOpen);
+  dock.classList.toggle('pdf-yield', pdfOpen);
+  if (btn) {
+    const shown = Boolean(STATE.inspOpen && !pdfOpen);
+    btn.classList.toggle('active', shown);
+  }
+}
+
+function toggleInspector() {
+  if (isAnyPdfOpenInActiveTab()) {
+    // Close active PDF dock so the inspector can take the right column cleanly
+    if (STATE.activeTab === 'lectures') closePdfPane();
+    else if (STATE.activeTab === 'drills') closeDrillPdfPane();
+    else if (STATE.activeTab === 'exams') closeExamPdfPane();
+    STATE.inspOpen = true;
+  } else {
+    STATE.inspOpen = !STATE.inspOpen;
+  }
+  saveState();
+  syncInspectorLayout();
+  if (STATE.inspOpen) renderInspector();
+}
+
+function closeInspector() {
+  STATE.inspOpen = false;
+  saveState();
+  syncInspectorLayout();
+}
+
+function switchInspectorTab(tab) {
+  STATE.inspTab = tab;
+  if (!STATE.inspOpen) STATE.inspOpen = true;
+  saveState();
+  syncInspectorLayout();
+  renderInspector();
+}
+
+function getContextWeek() {
+  if (STATE.activeTab === 'lectures' && STATE.currentChapter && STATE.currentChapter !== 'MAP') {
+    return STATE.currentChapter;
+  }
+  if (STATE.activeTab === 'drills') {
+    if (STATE.drillFilter?.week && STATE.drillFilter.week !== 'all') return STATE.drillFilter.week;
+    const list = getFilteredDrills();
+    const q = list[STATE.currentDrillIdx];
+    if (q) return q.slideWeek || q.week || '';
+  }
+  if (STATE.activeTab === 'codex') {
+    const w = document.getElementById('codex-week-sel')?.value;
+    if (w && w !== 'all') return w;
+  }
+  return '';
+}
+
+function inspectTerm(rawText, evt) {
+  if (evt && evt.stopPropagation) evt.stopPropagation();
+  const info = lookupOfflineTerm(rawText);
+  if (!info) return;
+  activeInspEntry = info;
+
+  document.querySelectorAll('.g-term').forEach(el => {
+    el.classList.toggle('active', el.dataset.term === info.key);
+  });
+
+  if (isInspectorVisible()) {
+    hideDictPopover();
+    STATE.inspTab = 'dict';
+    saveState();
+    renderInspector();
+  } else {
+    const cx = evt?.clientX ?? Math.round(window.innerWidth / 2);
+    const cy = evt?.clientY ?? Math.round(window.innerHeight / 2);
+    showDictPopover(rawText, cx, cy);
+  }
+}
+
+function setConceptScope(sc) {
+  conceptScope = sc;
+  renderInspector();
+}
+
+function onConceptSearch(val) {
+  conceptSearchQ = val;
+  renderInspectorListOnly('concepts');
+}
+
+function onDictSearch(val) {
+  dictSearchQ = val;
+  const trimmed = val.trim();
+  if (trimmed) {
+    const hit = lookupOfflineTerm(trimmed);
+    if (hit) activeInspEntry = hit;
+  }
+  renderInspectorListOnly('dict');
+}
+
+function onWbSearch(val) {
+  wbSearchQ = val;
+  renderInspectorListOnly('vocab');
+}
+
+function captureInspEntryToNote() {
+  if (!activeInspEntry) return;
+  const summary = activeInspEntry.glossZh || activeInspEntry.dictZh;
+  pendingSelectionText = summary ? `${activeInspEntry.word} — ${summary}` : activeInspEntry.word;
+  captureSelection();
 }
 
 function saveFreeNote(val) {
@@ -1448,43 +1882,338 @@ function saveFreeNote(val) {
 }
 
 function updateNotesBadge() {
-  const n = STATE.clips.length + (STATE.freeNote.trim() ? 1 : 0);
+  const n = (STATE.clips || []).length + ((STATE.freeNote || '').trim() ? 1 : 0);
+  const w = (STATE.wordbook || []).length;
   const el = document.getElementById('notes-count');
   if (el) el.textContent = n;
+  const wbEl = document.getElementById('wb-count');
+  if (wbEl) wbEl.textContent = w;
 }
 
 function renderNotesDrawer() {
-  const ta = document.getElementById('free-scratchpad');
-  if (ta && ta.value !== STATE.freeNote) ta.value = STATE.freeNote;
-  const host = document.getElementById('nd-clips');
-  if (!host) return;
-  if (!STATE.clips.length) {
-    host.innerHTML = `<div style="font-size:0.74rem;color:#665C20;">划选页面上任意公式或手写代码，点击「+ 贴入便利贴」即可收录。</div>`;
-  } else {
-    host.innerHTML = STATE.clips.map(c => `
-      <div class="clip-item">
-        <button class="clip-del" onclick="deleteClip('${c.id}')">✕</button>
-        <div class="mono-sm" style="color:#665C20;">${escHtml(c.src)}</div>
-        <div>${escHtml(c.text)}</div>
-      </div>
-    `).join('');
-  }
   updateNotesBadge();
+  if (STATE.inspTab === 'notes' && isInspectorVisible()) {
+    renderInspector();
+  }
+}
+
+function setWbFilter(f) {
+  activeWbFilter = f;
+  renderInspector();
+}
+
+function toggleWordMastered(key) {
+  const item = (STATE.wordbook || []).find(x => x.key === key);
+  if (!item) return;
+  item.mastered = !item.mastered;
+  saveState();
+  renderInspector();
+}
+
+function deleteWordbookItem(key) {
+  STATE.wordbook = (STATE.wordbook || []).filter(x => x.key !== key);
+  saveState();
+  updateNotesBadge();
+  syncPopoverWbBtn();
+  renderInspector();
+}
+
+function quickSaveSearchTerm(term) {
+  const info = lookupOfflineTerm(term);
+  if (info) addOrToggleWord(info);
+}
+
+function buildDictCardHtml(entry) {
+  if (!entry) {
+    return `<div class="insp-empty"><b>离线词典（3,907 词 + 210 条课程术语与符号）</b><br/>• 点击正文带<b>虚线下划线</b>的核心术语<br/>• 或<b>双击 / 划选</b>任意英文单词 / 数学符号（如 σ、λ、Δ）<br/>即可在此查看零基础白话解释、公式符号拆解与发音，并一键加入生词本。</div>`;
+  }
+  const saved = isInWordbook(entry.key);
+  let bodyHtml = '';
+  if (entry.found) {
+    if (entry.glossZh) {
+      bodyHtml += `<div class="dp-gloss"><div class="dp-gloss-zh">${escHtml(entry.glossZh)}</div><div class="dp-gloss-def">${fmtRich(entry.glossDef)}</div></div>`;
+    }
+    if (entry.glossSym) {
+      bodyHtml += `<div class="cc-sym">${fmtRich(entry.glossSym)}</div>`;
+    }
+    if (entry.glossTip) {
+      bodyHtml += `<div class="cc-tip">💡 ${fmtRich(entry.glossTip)}</div>`;
+    }
+    if (entry.dictZh && entry.dictZh !== entry.glossZh) {
+      bodyHtml += `<div class="dp-dict-z" style="margin-top:6px;">${escHtml(entry.dictZh)}</div>`;
+    }
+  } else {
+    bodyHtml = `<div class="dp-miss">离线词典暂未收录「${escHtml(entry.word)}」，可直接加入生词本自记或贴入笔记。</div>`;
+  }
+  return `
+    <div class="insp-dict-card">
+      <div class="idc-head">
+        <div>
+          <div class="idc-word">${escHtml(entry.word)}</div>
+          <div class="idc-meta">
+            ${entry.ipa ? `<span class="dp-ipa">/${escHtml(entry.ipa)}/</span>` : ''}
+            ${entry.week ? `<span class="dp-tag">${escHtml(entry.week)} · 课程术语</span>` : '<span class="dp-ipa">离线英汉词典</span>'}
+          </div>
+        </div>
+        <button class="dp-icon-btn" onclick="speakWord('${escHtml(entry.word)}')" title="发音朗读">🔊</button>
+      </div>
+      ${bodyHtml}
+      <div class="idc-actions">
+        <button class="mac-bevel-btn xs default-ring ${saved ? 'active' : ''}" onclick="quickSaveSearchTerm('${escHtml(entry.word)}')">${saved ? '✓ 已在生词本' : '+ 加入生词本'}</button>
+        <button class="mac-bevel-btn xs" onclick="captureInspEntryToNote()">+ 贴入笔记</button>
+      </div>
+    </div>
+  `;
+}
+
+function buildConceptsListHtml(ctxWeek) {
+  const gloss = window.IS6400_GLOSSARY || {};
+  const q = conceptSearchQ.trim().toLowerCase();
+  const useSymbols = (conceptScope === 'symbols' && !q);
+  const useChapter = Boolean(ctxWeek && conceptScope === 'chapter' && !q);
+  const entries = Object.entries(gloss).filter(([k, v]) => {
+    if (useSymbols) return Boolean(v.isSym);
+    if (useChapter) return v.w === ctxWeek;
+    if (!q) return true;
+    return k.includes(q) || (v.zh || '').toLowerCase().includes(q) || (v.def || '').toLowerCase().includes(q) || (v.sym || '').toLowerCase().includes(q) || (v.tip || '').toLowerCase().includes(q) || (v.w || '').toLowerCase().includes(q);
+  });
+  if (!entries.length) {
+    return `<div class="insp-empty">未找到匹配的课程概念或符号，可清空搜索或切换到「全部」。</div>`;
+  }
+  return entries.map(([k, v]) => {
+    const saved = isInWordbook(k);
+    const active = activeInspEntry && activeInspEntry.key === k;
+    const badgeTxt = v.isSym ? `符号 · ${v.w}` : v.w;
+    return `
+      <div class="concept-card ${active ? 'active' : ''}">
+        <div class="cc-top">
+          <div>
+            <button class="cc-term-btn" onclick="inspectTerm('${escHtml(k)}')">${escHtml(k)}</button>
+            <span class="dp-tag">${escHtml(badgeTxt)}</span>
+          </div>
+          <div class="cc-acts">
+            <button class="cc-mini-btn" onclick="speakWord('${escHtml(k.replace(/^[^A-Za-z]+/, '').replace(/[()]/g, ''))}')" title="发音">🔊</button>
+            <button class="cc-mini-btn ${saved ? 'ok' : ''}" onclick="quickSaveSearchTerm('${escHtml(k)}')">${saved ? '✓' : '+生词'}</button>
+          </div>
+        </div>
+        <div class="cc-zh">${escHtml(v.zh)}</div>
+        <div class="cc-def">${fmtRich(v.def)}</div>
+        ${v.sym ? `<div class="cc-sym">${fmtRich(v.sym)}</div>` : ''}
+        ${v.tip ? `<div class="cc-tip">💡 ${fmtRich(v.tip)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function buildVocabListHtml() {
+  const wb = STATE.wordbook || [];
+  const q = wbSearchQ.trim().toLowerCase();
+  let items = wb.filter(x => {
+    if (activeWbFilter === 'todo') return !x.mastered;
+    if (activeWbFilter === 'done') return x.mastered;
+    return true;
+  });
+  if (q) {
+    items = items.filter(x => x.word.toLowerCase().includes(q) || (x.zh || '').toLowerCase().includes(q) || (x.def || '').toLowerCase().includes(q));
+  }
+  if (!items.length) {
+    return `<div class="insp-empty">生词本暂无词条。<br/>在正文双击英文词，或在「概念」卡片点 <b>+生词</b> 即可加入。</div>`;
+  }
+  return items.map(x => `
+    <div class="concept-card ${x.mastered ? 'mastered' : ''}">
+      <div class="cc-top">
+        <div>
+          <button class="cc-term-btn" onclick="inspectTerm('${escHtml(x.word)}')">${escHtml(x.word)}</button>
+          ${x.ipa ? `<span class="dp-ipa">/${escHtml(x.ipa)}/</span>` : ''}
+          ${x.week ? ` <span class="dp-tag">${escHtml(x.week)}</span>` : ''}
+        </div>
+        <div class="cc-acts">
+          <button class="cc-mini-btn" onclick="speakWord('${escHtml(x.word)}')" title="发音">🔊</button>
+          <button class="cc-mini-btn ${x.mastered ? 'ok' : ''}" onclick="toggleWordMastered('${escHtml(x.key)}')">${x.mastered ? '✓已会' : '待背'}</button>
+          <button class="cc-mini-btn" onclick="deleteWordbookItem('${escHtml(x.key)}')" title="删除">✕</button>
+        </div>
+      </div>
+      <div class="cc-zh">${escHtml(x.zh)}</div>
+      ${x.def ? `<div class="cc-def">${escHtml(x.def)}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function renderInspectorListOnly(tab) {
+  const slot = document.getElementById('insp-list-slot');
+  if (!slot) return;
+  if (tab === 'concepts') slot.innerHTML = buildConceptsListHtml(getContextWeek());
+  else if (tab === 'dict') slot.innerHTML = buildDictCardHtml(activeInspEntry);
+  else if (tab === 'vocab') slot.innerHTML = buildVocabListHtml();
+  renderMathInPage(slot);
+}
+
+function renderInspector() {
+  updateNotesBadge();
+  const tab = STATE.inspTab || 'concepts';
+  document.querySelectorAll('.insp-tab').forEach(b => b.classList.toggle('active', b.dataset.itab === tab));
+  const body = document.getElementById('insp-body');
+  if (!body) return;
+
+  if (tab === 'concepts') {
+    const ctxWeek = getContextWeek();
+    const gloss = window.IS6400_GLOSSARY || {};
+    const totalCount = Object.keys(gloss).length;
+    const symCount = Object.values(gloss).filter(v => v.isSym).length;
+    const chapCount = ctxWeek ? Object.values(gloss).filter(v => v.w === ctxWeek).length : 0;
+    const effectiveScope = (conceptScope === 'symbols') ? 'symbols' : (ctxWeek ? conceptScope : 'all');
+
+    body.innerHTML = `
+      <div class="insp-search-row">
+        <input type="search" class="insp-inp" value="${escHtml(conceptSearchQ)}" placeholder="搜概念或符号（如 协方差 / σ / λ / W04）..." oninput="onConceptSearch(this.value)" />
+      </div>
+      <div class="insp-bar-row">
+        <div class="insp-chips">
+          ${ctxWeek ? `<button class="insp-chip ${effectiveScope === 'chapter' ? 'active' : ''}" onclick="setConceptScope('chapter')">本讲 ${escHtml(ctxWeek)} (${chapCount})</button>` : ''}
+          <button class="insp-chip ${effectiveScope === 'symbols' ? 'active' : ''}" onclick="setConceptScope('symbols')">符号 (${symCount})</button>
+          <button class="insp-chip ${effectiveScope === 'all' ? 'active' : ''}" onclick="setConceptScope('all')">全部 (${totalCount})</button>
+        </div>
+      </div>
+      <div id="insp-list-slot" style="display:flex;flex-direction:column;gap:7px;">
+        ${buildConceptsListHtml(ctxWeek)}
+      </div>
+    `;
+    renderMathInPage(body);
+    return;
+  }
+
+  if (tab === 'dict') {
+    body.innerHTML = `
+      <div class="insp-search-row">
+        <input type="search" class="insp-inp" value="${escHtml(dictSearchQ)}" placeholder="离线查词或符号（如 eigenvector / σ / pruning）..." oninput="onDictSearch(this.value)" />
+      </div>
+      <div id="insp-list-slot" style="display:flex;flex-direction:column;gap:8px;">
+        ${buildDictCardHtml(activeInspEntry)}
+      </div>
+    `;
+    renderMathInPage(body);
+    return;
+  }
+
+  if (tab === 'vocab') {
+    const wb = STATE.wordbook || [];
+    const todoCnt = wb.filter(x => !x.mastered).length;
+    body.innerHTML = `
+      <div class="insp-search-row">
+        <input type="search" class="insp-inp" value="${escHtml(wbSearchQ)}" placeholder="搜索我的生词本..." oninput="onWbSearch(this.value)" />
+        <button class="mac-bevel-btn xs" onclick="exportWordbookMd()" title="导出 Markdown 生词本">导出</button>
+      </div>
+      <div class="insp-bar-row">
+        <div class="insp-chips">
+          <button class="insp-chip ${activeWbFilter === 'mine' ? 'active' : ''}" onclick="setWbFilter('mine')">全部 (${wb.length})</button>
+          <button class="insp-chip ${activeWbFilter === 'todo' ? 'active' : ''}" onclick="setWbFilter('todo')">待背 (${todoCnt})</button>
+          <button class="insp-chip ${activeWbFilter === 'done' ? 'active' : ''}" onclick="setWbFilter('done')">已会 (${wb.length - todoCnt})</button>
+        </div>
+      </div>
+      <div id="insp-list-slot" style="display:flex;flex-direction:column;gap:7px;">
+        ${buildVocabListHtml()}
+      </div>
+    `;
+    return;
+  }
+
+  // tab === 'notes'
+  body.innerHTML = `
+    <div class="insp-bar-row">
+      <span class="mono-sm" style="font-weight:700;">随手笔记（自动保存）</span>
+      <button class="mac-bevel-btn xs" onclick="exportNotesMd()">导出 .md</button>
+    </div>
+    <textarea id="free-scratchpad" class="insp-notes-ta" placeholder="随手记易错公式、代码参数或理解题关键词..." oninput="saveFreeNote(this.value)">${escHtml(STATE.freeNote || '')}</textarea>
+    <div class="insp-bar-row" style="margin-top:4px;">
+      <span class="mono-sm" style="font-weight:700;">划词摘录 (${(STATE.clips || []).length})</span>
+      ${(STATE.clips || []).length ? `<button class="mac-link-btn" onclick="clearClips()">清空</button>` : ''}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      ${(STATE.clips || []).length ? STATE.clips.map(c => `
+        <div class="insp-clip">
+          <button class="clip-del" onclick="deleteClip('${c.id}')">✕</button>
+          <div class="mono-sm" style="color:var(--ink-dim);">${escHtml(c.src)}</div>
+          <div>${escHtml(c.text)}</div>
+        </div>
+      `).join('') : `<div class="insp-empty">划选页面上任意长句或公式，点击「+ 贴入笔记」即可收录。</div>`}
+    </div>
+  `;
+}
+
+function exportWordbookMd() {
+  const wb = STATE.wordbook || [];
+  const lines = [
+    '# IS6400 离线生词本导出',
+    '',
+    `共收录 ${wb.length} 个词条（待掌握 ${wb.filter(x => !x.mastered).length} 个）`,
+    '',
+    '| 词汇 | 音标 | 章节 | 释义 | 状态 |',
+    '|---|---|---|---|---|',
+    ...wb.map(x => `| **${x.word}** | ${x.ipa ? '/' + x.ipa + '/' : '-'} | ${x.week || x.src || '-'} | ${(x.zh + (x.def ? ' — ' + x.def : '')).replace(/\|/g, '｜')} | ${x.mastered ? '已掌握' : '待背'} |`)
+  ];
+  downloadBlob('IS6400_Wordbook.md', lines.join('\n'), 'text/markdown;charset=utf-8');
+}
+
+function expandHyphenSelection(sel, fallbackTxt) {
+  try {
+    if (!sel || !sel.rangeCount) return fallbackTxt;
+    const range = sel.getRangeAt(0);
+    if (range.startContainer !== range.endContainer || range.startContainer.nodeType !== Node.TEXT_NODE) {
+      return fallbackTxt;
+    }
+    const text = range.startContainer.textContent || '';
+    let s = range.startOffset;
+    let e = range.endOffset;
+    // Expand across hyphens, slashes, and trailing ++ (e.g., CRISP-DM, Holt-Winters, K-Means++, A/B)
+    while (s > 0 && /[A-Za-z0-9\-\/+]/.test(text[s - 1])) s--;
+    while (e < text.length && /[A-Za-z0-9\-\/+]/.test(text[e])) e++;
+    const expanded = text.slice(s, e).trim();
+    if (expanded && expanded.length <= 36) return expanded;
+  } catch {}
+  return fallbackTxt;
 }
 
 let pendingSelectionText = '';
 document.addEventListener('mouseup', e => {
   const btn = document.getElementById('sel-capture');
-  if (!btn || e.target === btn) return;
+  const pop = document.getElementById('dict-popover');
+  if (!btn || e.target === btn || pop?.contains(e.target)) return;
+  if (e.target.closest('input, textarea, #insp-dock, #tour-overlay')) return;
+
+  // If user clicked or double-clicked inside a highlighted compound glossary term (e.g. CRISP-DM), always inspect the WHOLE term!
+  const gTermEl = e.target.closest('.g-term');
+  if (gTermEl) {
+    btn.hidden = true;
+    inspectTerm(gTermEl.dataset.term, e);
+    return;
+  }
+
   const sel = window.getSelection();
-  const txt = (sel ? sel.toString() : '').trim();
-  if (txt.length >= 4 && txt.length <= 800) {
+  let txt = (sel ? sel.toString() : '').trim();
+  if (txt && /^[A-Za-z0-9\-/+]+$/.test(txt)) {
+    const expanded = expandHyphenSelection(sel, txt);
+    const expInfo = lookupOfflineTerm(expanded);
+    if (expInfo && expInfo.glossZh) txt = expanded;
+  }
+  if (isLookupEligible(txt)) {
+    btn.hidden = true;
+    inspectTerm(txt, e);
+  } else if (txt.length >= 4 && txt.length <= 800) {
+    hideDictPopover();
     pendingSelectionText = txt;
     btn.style.left = Math.min(window.innerWidth - 120, e.clientX + 8) + 'px';
     btn.style.top = Math.max(36, e.clientY - 30) + 'px';
     btn.hidden = false;
   } else {
     btn.hidden = true;
+    hideDictPopover();
+  }
+});
+
+document.addEventListener('mousedown', e => {
+  const pop = document.getElementById('dict-popover');
+  if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target)) {
+    hideDictPopover();
   }
 });
 
@@ -1619,7 +2348,7 @@ const GUIDE_STEPS = [
     badge: '实用技巧 · 2 / 2',
     nextLabel: '开始复习 ✓',
     heading: '3 个隐藏实用技巧',
-    htmlDesc: '<ol class="tour-list"><li><strong>分屏核对原课件</strong>：讲义与真题里点「PDF / 原卷预览」可在右侧对照老师原文件。</li><li><strong>划词贴便利贴</strong>：选中任意公式或文字可一键加入右上角「笔记」，支持导出 .md。</li><li><strong>本地进度存档</strong>：做题记录存在当前浏览器，换设备前点顶栏「存档 / 读档」备份 .json。</li></ol>',
+    htmlDesc: '<ol class="tour-list"><li><strong>右侧概念速览 &amp; 词典栏</strong>：右侧停靠栏随章节自动列出本讲核心术语；点击正文虚线术语或双击英文词即刻查词并加入生词本，开 PDF 时自动让位不遮挡。</li><li><strong>分屏核对原课件</strong>：讲义与真题里点「PDF / 原卷预览」可在右侧对照老师原文件。</li><li><strong>本地进度存档</strong>：进度、生词本与笔记存在当前浏览器，换设备前点顶栏「存档 / 读档」备份 .json。</li></ol>',
     tip: '随时可点顶栏「非官方复习站」或「? 指引」重看本声明与技巧。'
   }
 ];
@@ -1753,9 +2482,13 @@ window.addEventListener('resize', () => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && guideOpen) {
-    e.preventDefault();
-    closeGuide(true);
+  if (e.key === 'Escape') {
+    if (guideOpen) {
+      e.preventDefault();
+      closeGuide(true);
+    } else if (!document.getElementById('dict-popover')?.classList.contains('hidden')) {
+      hideDictPopover();
+    }
   }
 });
 
@@ -1766,8 +2499,12 @@ function initApp() {
   _countdownTimer = setInterval(updateExamCountdown, 1000);
   applyAppearance();
   updateGlobalDrillBadge();
-  renderNotesDrawer();
+  if (window.innerWidth < 1100 && !localStorage.getItem(STORAGE_KEY)) {
+    STATE.inspOpen = false;
+  }
   switchTab(STATE.activeTab || 'lectures');
+  syncInspectorLayout();
+  renderInspector();
   if (!STATE.seenGuide) {
     setTimeout(() => startGuide(0), 250);
   }

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=20261211b" />
+  <link rel="stylesheet" href="styles.css?v=20261212c" />
 </head>
 <body>
   <!-- CLASSIC MAC OS 9 DESKTOP -->
@@ -46,8 +46,8 @@
 
         <button class="mac-bevel-btn sm" id="fs-toggle-btn" onclick="toggleFullScreen()" title="全屏 (Esc 退出)">全屏</button>
 
-        <button class="mac-bevel-btn sm" onclick="toggleDrawer()" title="笔记">
-          笔记 (<span id="notes-count">0</span>)
+        <button class="mac-bevel-btn sm active" id="insp-toggle-btn" onclick="toggleInspector()" title="展开/收起右侧概念速览、离线词典、生词本与笔记侧栏">
+          概念·词典
         </button>
 
         <button class="mac-bevel-btn sm" id="open-guide-btn" onclick="startGuide(0)" title="查看非官方免责声明与网站使用指引">? 指引</button>
@@ -88,6 +88,10 @@
           <div class="mac-stripes"></div>
           <button class="mac-box zoom-box" onclick="toggleFullScreen()" title="全屏 / 还原"></button>
         </div>
+
+        <!-- WINDOW BODY: MAIN PANES + RIGHT CONCEPT/DICT/VOCAB/NOTES SIDEBAR -->
+        <div class="mac-window-body">
+          <div class="mac-panes-col">
 
         <!-- =======================================================
              VIEW 1 · 讲义 (DIRECTORY + CHAPTERS + INLINE CALCULATORS)
@@ -262,28 +266,45 @@
           </div>
         </section>
 
+          </div><!-- /.mac-panes-col -->
+
+          <!-- RIGHT DOCKED INSPECTOR SIDEBAR (CONCEPTS · DICT · WORDBOOK · NOTES) -->
+          <aside class="insp-dock" id="insp-dock" aria-label="概念速览与词典侧边栏">
+            <div class="insp-tabs">
+              <button class="insp-tab active" data-itab="concepts" onclick="switchInspectorTab('concepts')">概念</button>
+              <button class="insp-tab" data-itab="dict" onclick="switchInspectorTab('dict')">词典</button>
+              <button class="insp-tab" data-itab="vocab" onclick="switchInspectorTab('vocab')">生词 <span id="wb-count">0</span></button>
+              <button class="insp-tab" data-itab="notes" onclick="switchInspectorTab('notes')">笔记 <span id="notes-count">0</span></button>
+              <button class="insp-close-btn" onclick="closeInspector()" title="收起侧栏">✕</button>
+            </div>
+            <div class="insp-body" id="insp-body"></div>
+          </aside>
+        </div><!-- /.mac-window-body -->
+
       </div>
     </div>
 
-    <!-- FLOATING SELECTION ADD-TO-STICKIES -->
-    <button class="sel-capture" id="sel-capture" hidden onclick="captureSelection()">+ 贴入便利贴</button>
+    <!-- FLOATING SELECTION ADD-TO-NOTES & FALLBACK OFFLINE DICTIONARY POPOVER -->
+    <button class="sel-capture" id="sel-capture" hidden onclick="captureSelection()">+ 贴入笔记</button>
 
-    <!-- CLASSIC MAC OS STICKIES FLOATING NOTE -->
-    <aside class="mac-stickies hidden" id="notes-drawer">
-      <div class="stickies-bar">
-        <button class="stickies-close" onclick="toggleDrawer()" title="关闭"></button>
-        <span>笔记</span>
-        <button class="stickies-exp" onclick="exportNotesMd()">导出</button>
-      </div>
-      <div class="stickies-body">
-        <textarea id="free-scratchpad" class="stickies-ta" placeholder="随手记易错公式或手写代码参数（本地自动保存）..." oninput="saveFreeNote(this.value)"></textarea>
-        <div class="stickies-clips-hdr">
-          <span>划词摘录</span>
-          <button class="mac-link-btn" onclick="clearClips()">清空</button>
+    <div class="dict-popover hidden" id="dict-popover" role="dialog" aria-label="离线查词">
+      <div class="dp-hdr">
+        <div class="dp-word-wrap">
+          <span class="dp-word" id="dp-word"></span>
+          <span class="dp-ipa" id="dp-ipa"></span>
+          <span class="dp-tag" id="dp-tag" hidden></span>
         </div>
-        <div class="stickies-clips" id="nd-clips"></div>
+        <div class="dp-hdr-acts">
+          <button class="dp-icon-btn" id="dp-speak-btn" onclick="speakPopoverWord()" title="发音朗读">🔊</button>
+          <button class="dp-icon-btn" onclick="hideDictPopover()" title="关闭 (Esc)">✕</button>
+        </div>
       </div>
-    </aside>
+      <div class="dp-body" id="dp-body"></div>
+      <div class="dp-foot">
+        <button class="mac-bevel-btn xs default-ring" id="dp-wb-btn" onclick="togglePopoverWordbook()">+ 加入生词本</button>
+        <button class="mac-bevel-btn xs" onclick="capturePopoverToNote()">+ 贴入笔记</button>
+      </div>
+    </div>
 
     <!-- FIRST-VISIT INTERACTIVE USER GUIDE & DISCLAIMER (MAC OS 9 PLATINUM DIALOG) -->
     <div class="tour-overlay" id="tour-overlay" aria-hidden="true">
@@ -318,6 +339,7 @@
   <script src="data_drills.js?v=20261208_cd"></script>
   <script src="data_exams.js?v=20261208_cd"></script>
   <script src="sandbox.js?v=20261208_cd"></script>
-  <script src="app.js?v=20261211b"></script>
+  <script src="dict_vocab.js?v=20261212d"></script>
+  <script src="app.js?v=20261212d"></script>
 </body>
 </html>
