@@ -780,7 +780,7 @@ window.LECTURES_DATA = [
             [
               "**Boosting (AdaBoost)**",
               "Sequential: start with equal weights $1/N$; each round increases weights on misclassified records & decreases weights on correct ones so next stump focuses on hard cases.",
-              "Reduces **bias**; noise-sensitive. Error $\\varepsilon_i = \\frac{1}{N}\\sum w_j\\delta(C_i(x_j)\\neq y_j)$ (discard/reset if $\\varepsilon_i>0.5$); vote weight $\\alpha_i = \\frac{1}{2}\\ln\\frac{1-\\varepsilon_i}{\\varepsilon_i}$."
+              "Reduces **bias**; noise-sensitive. Weighted error $\\varepsilon_i = \\sum_{j=1}^N w_j\\delta(C_i(x_j)\\neq y_j)$ (normalized $\\sum w_j=1$, do NOT divide by $N$ again; discard/reset if $\\varepsilon_i>0.5$); vote weight $\\alpha_i = \\frac{1}{2}\\ln\\frac{1-\\varepsilon_i}{\\varepsilon_i}$."
             ],
             [
               "**Stacking (Stacked Generalization)**",
