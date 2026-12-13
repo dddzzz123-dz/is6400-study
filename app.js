@@ -699,6 +699,44 @@ function renderLectures() {
             </div>
           `).join('')}
           ${sec.formula ? `<div class="atom-formula">${sec.formula}</div>` : ''}
+          ${(sec.worked ? (Array.isArray(sec.worked) ? sec.worked : [sec.worked]) : []).map(we => `
+            <div class="worked-box">
+              <div class="worked-hdr">
+                <span class="worked-badge"><span class="lang-zh">手算步骤</span><span class="lang-en lang-zh"> · </span><span class="lang-en">Worked Example</span></span>
+                <span><span class="lang-zh">${escWithTerms(we.titleZh)}</span><span class="lang-zh lang-en"> · </span><span class="lang-en">${escWithTerms(we.titleEn)}</span></span>
+              </div>
+              ${(we.givenZh || we.givenEn) ? `
+                <div class="worked-given">
+                  ${we.givenZh ? `<div class="lang-zh"><span class="worked-given-tag">已知：</span>${fmtRichTerms(we.givenZh)}</div>` : ''}
+                  ${we.givenEn ? `<div class="lang-en"><span class="worked-given-tag">Given:</span>${fmtRichTerms(we.givenEn)}</div>` : ''}
+                </div>
+              ` : ''}
+              <div class="worked-steps">
+                ${(we.steps || []).map((st, idx) => `
+                  <div class="worked-step">
+                    <span class="ws-num">${idx + 1}</span>
+                    <div class="ws-body">
+                      <div class="ws-lbl">
+                        <span class="lang-zh">${fmtRichTerms(st.zh)}</span>${st.en ? `<span class="lang-zh lang-en"> · </span><span class="lang-en">${fmtRichTerms(st.en)}</span>` : ''}
+                      </div>
+                      ${st.math ? `<div class="ws-math">${st.math}</div>` : ''}
+                      ${(st.noteZh || st.noteEn) ? `
+                        <div class="ws-note">
+                          ${st.noteZh ? `<span class="lang-zh">${fmtRichTerms(st.noteZh)}</span>` : ''}${st.noteZh && st.noteEn ? `<span class="lang-zh lang-en"> · </span>` : ''}${st.noteEn ? `<span class="lang-en">${fmtRichTerms(st.noteEn)}</span>` : ''}
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              ${(we.resultZh || we.resultEn) ? `
+                <div class="worked-res">
+                  ${we.resultZh ? `<div class="lang-zh"><strong>结论：</strong>${fmtRichTerms(we.resultZh)}</div>` : ''}
+                  ${we.resultEn ? `<div class="lang-en"><strong>Result:</strong> ${fmtRichTerms(we.resultEn)}</div>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
           ${sec.table ? `
             <table class="spec-table">
               <thead><tr>${sec.table.headers.map(h => `<th>${fmtRichTerms(h)}</th>`).join('')}</tr></thead>

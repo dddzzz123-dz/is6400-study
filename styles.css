@@ -878,7 +878,124 @@ html[data-lang="en"] .hc-subtitle {
   overflow-x: auto;
   font-size: 0.88rem;
 }
-.atom-formula .katex-display { margin: 0.25em 0; overflow-x: auto; }
+.atom-formula .katex-display { margin: 0.3em 0; overflow-x: auto; }
+
+/* Worked step-by-step calculation card */
+.worked-box {
+  margin: 12px 0;
+  background: #FCFBF7;
+  border: 1px solid #CFC3A6;
+  border-left: 4px solid #B07A16;
+  font-family: var(--font-sys);
+}
+.worked-hdr {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #F3EFE2;
+  border-bottom: 1px solid #DCD2B8;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+.worked-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  background: #B07A16;
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.worked-given {
+  padding: 8px 12px;
+  background: #F8F6EE;
+  border-bottom: 1px dashed #D7CCB0;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.worked-given-tag {
+  font-weight: 700;
+  color: #7A540E;
+  margin-right: 4px;
+}
+.worked-steps {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px;
+  gap: 8px;
+}
+.worked-step {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding-bottom: 8px;
+  border-bottom: 1px dotted #E2DAC4;
+}
+.worked-step:last-child {
+  padding-bottom: 2px;
+  border-bottom: none;
+}
+.ws-num {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #EDE4CC;
+  border: 1px solid #C4B183;
+  color: #5E4108;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.ws-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ws-lbl {
+  font-size: 0.87rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.ws-lbl .lang-en {
+  font-weight: 500;
+  color: var(--ink-dim);
+}
+.ws-math {
+  padding: 5px 10px;
+  background: #FFFFFF;
+  border: 1px solid #E4DEC8;
+  font-size: 0.9rem;
+  line-height: 1.75;
+  overflow-x: auto;
+}
+.ws-math .katex-display {
+  margin: 0.15em 0;
+  text-align: left;
+}
+.ws-note {
+  font-size: 0.81rem;
+  line-height: 1.55;
+  color: var(--ink-dim);
+}
+.worked-res {
+  padding: 8px 12px;
+  background: #EFF5EC;
+  border-top: 1px solid #B7D2AE;
+  font-size: 0.87rem;
+  line-height: 1.65;
+  color: #1D441A;
+}
+.worked-res strong { color: #164014; }
 
 .atom-code-wrap {
   position: relative;
@@ -1740,6 +1857,43 @@ html[data-theme="dark"] .atom-formula {
   border-left-color: var(--mac-blue);
   color: var(--ink);
 }
+html[data-theme="dark"] .worked-box {
+  background: #1A1D26;
+  border-color: #4A4230;
+  border-left-color: #D49B2A;
+}
+html[data-theme="dark"] .worked-hdr {
+  background: #23221C;
+  border-bottom-color: #3E3929;
+  color: #F0E6CC;
+}
+html[data-theme="dark"] .worked-badge {
+  background: #B8811C;
+  color: #14120C;
+}
+html[data-theme="dark"] .worked-given {
+  background: #1F2024;
+  border-bottom-color: #3C382B;
+  color: #E2E5EE;
+}
+html[data-theme="dark"] .worked-given-tag { color: #E4B553; }
+html[data-theme="dark"] .worked-step { border-bottom-color: #2E3240; }
+html[data-theme="dark"] .ws-num {
+  background: #2D281D;
+  border-color: #6B5830;
+  color: #EAC26B;
+}
+html[data-theme="dark"] .ws-math {
+  background: #13161E;
+  border-color: #2F3647;
+  color: #EDF1FA;
+}
+html[data-theme="dark"] .worked-res {
+  background: #17241A;
+  border-top-color: #2E5636;
+  color: #BFE6C2;
+}
+html[data-theme="dark"] .worked-res strong { color: #8CE092; }
 html[data-theme="dark"] .pitfall-box {
   background: #2C2614;
   border-color: #7A6320;
