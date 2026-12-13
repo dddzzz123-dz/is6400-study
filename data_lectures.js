@@ -157,24 +157,29 @@ print(f"Missing Churn: {missing_churn}, IQR: {iqr:.2f}")`,
         pitfall: 'Correlation ≠ Causality! 且皮尔逊相关系数 $r \\in [-1, 1]$ 只能捕捉<b>线性关系</b>（哪怕 $Y=X^2$ 完全确定，在对称区间上相关系数也可为 0）。'
       },
       {
-        titleEn: '2. Association Rule Mining: Support, Confidence & Lift',
-        titleZh: '2. 购物篮关联规则与置信度陷阱',
-        slide: 39,
+        titleEn: '2. Association Rule Mining (Market-Basket): Support, Confidence & Lift',
+        titleZh: '2. 关联规则挖掘（购物篮 Market-Basket 示例、支持度/置信度/提升度）',
+        slide: 36,
         paragraphs: [
           {
-            en: 'For transaction rule $X \\to Y$ ($X \\cap Y = \\emptyset$): Support measures overall co-occurrence frequency; Confidence measures conditional probability $P(Y|X)$; Lift compares $P(Y|X)$ against baseline popularity $P(Y)$.',
-            zh: '关联规则 $X \\to Y$：支持度 Support 看同时出现的全局占比（防偶然小样本）；置信度 Confidence 看买 $X$ 后买 $Y$ 的条件概率；提升度 Lift 看 $X$ 是否真正提升了 $Y$ 的购买率。'
+            en: 'Association Rule Mining discovers co-occurrence rules $X \\to Y$ ($X \\cap Y = \\emptyset$) across transaction records—classically called Market-Basket transactions where each row (TID) is one shopping basket of items. Here $X$ (antecedent) and $Y$ (consequent) are itemsets, and the arrow means co-occurrence, NOT causality.',
+            zh: '关联规则挖掘（Association Rule Mining）用于从交易记录中发现“常一起出现”的组合规则 $X \\to Y$（$X$ 叫前件、$Y$ 叫后件，彼此不重叠）。最经典的入门场景就是超市收银小票——每行（TID）代表一个顾客的**购物篮（Market-Basket）**，里面装着这一单买的商品集合（Itemset）；箭头 $\\to$ 只表示**共现关系，不代表因果**。'
+          },
+          {
+            en: 'Rule Evaluation Metrics (Slide 36 & 40 Example, $N = 5$ baskets): TID 1 `{Bread, Milk}`, TID 2 `{Bread, Diaper, Beer, Eggs}`, TID 3 `{Milk, Diaper, Beer, Coke}`, TID 4 `{Bread, Milk, Diaper, Beer}`, TID 5 `{Bread, Milk, Diaper, Coke}`. For rule `{Milk, Diaper} -> {Beer}`: support count $\\sigma(\\{\\text{Milk, Diaper, Beer}\\}) = 2$ (TID 3, 4), $\\sigma(\\{\\text{Milk, Diaper}\\}) = 3$ (TID 3, 4, 5), giving **Support** $= 2/5 = 0.40$ (overall share across all baskets) and **Confidence** $= 2/3 \\approx 0.67$ (conditional probability $P(\\text{Beer} \\mid \\text{Milk, Diaper})$).',
+            zh: '**PPT 原例手算（Slide 36 & 40，共 $N=5$ 笔购物篮）**：① `{Bread, Milk}` ② `{Bread, Diaper, Beer, Eggs}` ③ `{Milk, Diaper, Beer, Coke}` ④ `{Bread, Milk, Diaper, Beer}` ⑤ `{Bread, Milk, Diaper, Coke}`。评估规则 **`{Milk, Diaper} → {Beer}`**：同时买三样的有第 3、4 单，支持度计数 $\\sigma=2$；买了左边 `{Milk, Diaper}` 的有第 3、4、5 单，$\\sigma=3$。因此 **支持度 Support** $= 2/5 = 40\\%$（全店全局占比，防小样本巧合），**置信度 Confidence** $= 2/3 \\approx 67\\%$（买了牛奶+尿布的人里顺带买啤酒的条件概率）。'
           }
         ],
         formula: '$$s(X\\to Y)=\\frac{\\sigma(X\\cup Y)}{N}, \\qquad c(X\\to Y)=\\frac{\\sigma(X\\cup Y)}{\\sigma(X)}, \\qquad \\text{Lift}(X\\to Y)=\\frac{c(X\\to Y)}{s(Y)}$$',
         table: {
-          headers: ['Threshold / Metric', 'Why Needed', 'Interpretation'],
+          headers: ['Metric / Threshold', 'Why Needed', 'Interpretation'],
           rows: [
-            ['`minsup` (Minimum Support)', 'Filters out statistically insignificant / unprofitable rare coincidences', 'Rule covers at least minsup % of all transactions'],
-            ['`minconf` (Minimum Confidence)', 'Ensures predictive reliability given antecedent X', 'Conditional probability P(Y | X) ≥ minconf'],
-            ['`Lift`', 'Detects misleading high-confidence rules when Y is ubiquitous', 'Lift > 1 positive; Lift = 1 independent; Lift < 1 negative inhibition']
+            ['`Support` / `minsup`', 'Filters out rare coincidences that are statistically or commercially insignificant', 'Fraction of ALL baskets containing both X and Y ($\\ge$ `minsup`)'],
+            ['`Confidence` / `minconf`', 'Measures reliability of predicting Y given X is in the basket', 'Conditional probability $P(Y \\mid X) = \\sigma(X\\cup Y)/\\sigma(X)$ ($\\ge$ `minconf`)'],
+            ['`Lift`', 'Detects misleading high-confidence rules when Y itself is already super popular', 'Lift > 1 positive association; Lift = 1 independent; Lift < 1 negative / substitution']
           ]
-        }
+        },
+        pitfall: '<b>置信度陷阱原例（PPT Slide 46–48 · Tea → Coffee）</b>：100 位顾客里有 90 人本来就买咖啡（$s(\\text{Coffee})=90\\%$）；买茶的 20 人里有 15 人买咖啡，故 $c(\\text{Tea}\\to\\text{Coffee}) = 15/20 = 75\\%$。看似很高，实则低于路人平均 90%！算提升度 $\\text{Lift} = 0.75 / 0.90 = 0.833 < 1$，说明买茶与买咖啡反而是**负相关（替代效应）**！'
       },
       {
         titleEn: '3. Multivariate Visualization Techniques',
