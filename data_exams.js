@@ -5,8 +5,9 @@
 
 window.EXAMS_DATA = {
   sample: {
-    badge: 'OFFICIAL SAMPLE FINAL · 应用示范（切勿死押题号，重在组合积木）',
-    intro: '源自官方 `Sample Final.docx`（Week 10/11 发布）。包含三大典型母题：<b>描述性统计与数据清洗（20 pts）</b>、<b>决策树误差手算与剪枝+代码（20 pts）</b>、<b>时间序列平稳性+ARIMA预测+滚动评估设计（20 pts）</b>。可在下方草稿框先自行作答，再点「核对满分标准答案」。',
+    kind: 'official',
+    badge: '老师官方样卷 · OFFICIAL SAMPLE FINAL（源自 Sample_Final.docx）',
+    intro: '本页 3 道大题全部来自老师官方发布的 <code>Sample_Final.docx</code>：<b>Question 1（数据清洗与 IQR）</b>、<b>Problem 3（决策树手算剪枝与代码，已内嵌原卷 Figure 1 与 Table 1–2）</b>、<b>Question 5（比特币平稳性、ARIMA 与滚动评估）</b>。仅作题型示范，切勿死押题号。',
     problems: [
       {
         id: 'SF-Q1',
@@ -55,8 +56,9 @@ print("Outlier rows:", len(outliers))</pre>`
         title: 'Decision Tree — Pessimistic Error, Pruning Complexity & Sklearn Code',
         pts: '20 pts',
         samplePages: [{ label: '原卷题干 P.2', page: 2 }, { label: '图1·表1·表2 P.3', page: 3 }],
-        contextEn: 'Tree structure (Figure 1): Root `A` → if `A=0` go Left `B` (`B=1` → `-`; `B=0` → `C`: `C=1` → `-`, `C=0` → `D`: `D=0` → `+`, `D=1` → `-`); if `A=1` go Right `B` (`B=0` → `+`, `B=1` → `-`). Total **6 leaf nodes**, **5 levels**.<br/>• <b>Table 1 Training Set ($N=15$)</b>: `(0,0,0,0): +4,-0` | `(0,0,0,1): +0,-1` | `(0,0,1,0): +0,-1` | `(0,1,0,1): +0,-1` | `(1,0,1,0): +3,-0` | `(1,1,0,1): +0,-5`.<br/>• <b>Table 2 Validation Set ($N=15$)</b>: `(0,0,0,1): +4,-0` | `(0,0,1,1): +3,-0` | `(0,1,0,0): +0,-1` | `(0,1,1,0): +0,-2` | `(1,0,0,0): +2,-0` | `(1,0,0,1): +3,-0`.',
-        contextZh: '完整树共 5 层、<b>6 个叶节点</b>，训练集 15 条，验证集 15 条。',
+        contextEn: 'Use Figure 1 (Decision Tree: 5 levels, 6 leaf nodes), Table 1 (Training Set, $N=15$), and Table 2 (Validation Set, $N=15$) embedded directly below from the official Sample Final (Page 3).',
+        contextZh: '请直接对照下方内嵌的官方样卷原图（P.3）：<b>Figure 1 决策树（共 5 层、6 个叶节点）</b>、<b>Table 1 训练集（15 条）</b>与 <b>Table 2 验证集（15 条）</b>作答。',
+        mediaHtml: `<figure class="slide-figure exam-figure"><img src="resources/slide_imgs/sample_p3_tree_tables.png" alt="Sample Final Problem 3 — Figure 1 Decision Tree, Table 1 Training Dataset, Table 2 Validation Dataset" loading="lazy" /><figcaption>官方样卷原图（Sample_Final.pdf P.3）：Figure 1 决策树结构 + Table 1 训练集（15 条）+ Table 2 验证集（15 条）</figcaption></figure>`,
         subs: [
           {
             id: 'sf3_1',
@@ -102,12 +104,13 @@ print("Outlier rows:", len(outliers))</pre>`
             id: 'sf3_4',
             qEn: '(4) [8 pts] Which library can be used for implementing a decision tree model? Write down the code for model importing and model setting for a decision tree of maximum 8 layers.',
             qZh: '(4) [8分] 哪个 Python 库可实现决策树？写出导入模型并设置最大 8 层深度的代码。',
-            rubric: `<b>8分满分答案（一行库名 + 两行代码）：</b><br/>
+            rubric: `<b>8分满分答案（一行库名 + 两行代码 + 层数口径说明）：</b><br/>
 • <b>Library</b>: <code>scikit-learn</code> (<code>sklearn</code>)<br/>
+• <b>层数口径提示</b>：在 <code>sklearn</code> 中 <code>max_depth</code> 指根到叶的最大边数（根为第 0 层）。若按样卷 Figure 1 把根节点算作 <b>level 1</b>，则最大 8 层对应 <code>max_depth=7</code>；答卷中写清口径最稳妥。<br/>
 <pre class="atom-code-wrap">from sklearn.tree import DecisionTreeClassifier
 
-# Set maximum depth of 8 layers
-dt_model = DecisionTreeClassifier(max_depth=8, random_state=42)</pre>`
+# If root = Level 1 (as in Figure 1), 8 layers corresponds to max_depth=7:
+dt_model = DecisionTreeClassifier(max_depth=7, random_state=42)</pre>`
           }
         ]
       },
@@ -172,8 +175,9 @@ print(res)</pre>
   },
 
   mockA: {
-    badge: 'FULL 100-POINT MOCK EXAM A · 覆盖 Sample 未出到的其余五大核心板块',
-    intro: '严格遵守反押题原则：官方 Sample 只展示了 W03/W07/W09/W11 的冰山一角，本模拟卷专门补齐 <b>W02 多元回归与 Ridge 正则</b>、<b>W04 Gini/信息增益与 Filter/Wrapper/PCA</b>、<b>W05 四大聚类选型</b>、<b>W07 不平衡欺诈检测与代价矩阵</b>、<b>W10 CNN/LSTM 架构与 A/B 测试</b> 五块高危拼图（共 5 大题 100 分）。',
+    kind: 'unofficial',
+    badge: '非官方自编练习卷 · UNOFFICIAL PRACTICE MOCK A（非老师发布原卷）',
+    intro: '声明：本卷<b>不是老师发布的真题或官方模拟卷</b>，而是本站基于全课 PPT（W02–W09 &amp; W11，已剔除不考的 Deep Learning）自编的综合练习卷，用于覆盖官方 Sample Final 未展示到的 <b>多元回归与正则</b>、<b>Gini/特征选择/PCA</b>、<b>聚类与 DBSCAN</b>、<b>不平衡代价矩阵</b>、<b>时序检验与 CV/A-B 测试</b>。',
     problems: [
       {
         id: 'MA-Q1',
@@ -332,16 +336,16 @@ print(classification_report(y_test, rf.predict(X_test)))</pre>`
       {
         id: 'MA-Q5',
         num: 'Mock Q5',
-        title: 'Seasonal Time Series & Deep Learning Architecture (SARIMA / ETS / LSTM / CNN)',
+        title: 'Seasonal Time Series, Stationarity Tests (KPSS/ADF) & Validation / A-B Design',
         pts: '20 pts',
-        contextEn: 'Part A: Monthly heater demand (`heater.csv`, cycle $m=12$) exhibits growing seasonal amplitude and an upward trend. Part B: Deep Learning for sequence & product defect image inspection.',
-        contextZh: 'Part A：月度取暖器销量具有随时间放大的季节振幅与上升趋势；Part B：序列 LSTM 与产品缺陷图像 CNN。',
+        contextEn: 'Part A: Monthly heater demand (`heater.csv`, cycle $m=12$) exhibits growing seasonal amplitude and an upward trend. Part B: Model evaluation with 3-Fold Cross-Validation and online A/B Testing / DID.',
+        contextZh: 'Part A：月度取暖器销量具有随时间放大的季节振幅与上升趋势；Part B：3 折交叉验证与线上 A/B 测试 / 双重差分（DID）评估设计。',
         subs: [
           {
             id: 'ma5_1',
             qEn: '(1) [8 pts] Describe the 3-step transformation pipeline to make `heater` demand stationary before fitting `ARMA(p,q)`, and write the `statsmodels` code for both `SARIMA(2,1,1)(1,0,3,12)` and `Holt-Winters ETS`.',
             qZh: '(1) [8分] 说明在拟合 ARMA 前将月度销量平稳化的三步流水线，并写出 `SARIMA(2,1,1)(1,0,3,12)` 与 `Holt-Winters ETS` 的预测代码。',
-            rubric: `• <b>3-Step Stabilization</b>: (1) <b>Box-Cox transform</b> to stabilize expanding variance; (2) <b>Deseasonalize</b> (subtract monthly means or lag-12 seasonal difference); (3) <b>First-order differencing</b> (<code>.diff(1)</code>) to remove trend (check stationarity via KPSS test $p > 0.05$).<br/>
+            rubric: `• <b>3-Step Stabilization</b>: (1) <b>Box-Cox transform</b> to stabilize expanding variance; (2) <b>Deseasonalize</b> (subtract monthly means or lag-12 seasonal difference); (3) <b>First-order differencing</b> (<code>.diff(1)</code>) to remove trend.<br/>
 <pre class="atom-code-wrap">from statsmodels.tsa.arima.model import ARIMA
 from statsmodels.tsa.exponential_smoothing.ets import ETSModel
 
@@ -350,18 +354,19 @@ hw_fc = ETSModel(train_bc, trend='add', seasonal='add', seasonal_periods=12).fit
           },
           {
             id: 'ma5_2',
-            qEn: '(2) [6 pts] When training an LSTM on hourly sensor sequences (`TRAIN_SPLIT = 50000`), how must feature normalization be computed to avoid data leakage, and why is LSTM preferred over Vanilla RNN?',
-            qZh: '(2) [6分] 训练 LSTM 时如何正确计算标准化统计量以防数据泄露？为什么选 LSTM 而非普通 Vanilla RNN？',
-            rubric: `• Compute mean and standard deviation <b>exclusively on the training slice</b> <code>data[:TRAIN_SPLIT]</code>, then apply <code>(data - train_mean) / train_std</code> to all splits.<br/>
-• Vanilla RNN suffers from the <b>vanishing gradient problem</b> and forgets long-range historical dependencies; <b>LSTM</b> uses gated cell memory (sigmoid 0–1 gates) to selectively retain long-term and short-term patterns.`
+            qEn: '(2) [6 pts] Contrast the null hypotheses ($H_0$) of the KPSS test vs the ADF test. If KPSS returns $p = 0.01$ on raw sales, what does it conclude, and why should you NOT automatically apply 1st-order differencing blindly?',
+            qZh: '(2) [6分] 对比 KPSS 检验与 ADF 检验的原假设（$H_0$）。若原始销量跑 KPSS 得到 $p = 0.01$，结论是什么？为什么不能盲目直接做一阶差分？',
+            rubric: `• <b>Opposite Null Hypotheses</b>: <b>KPSS</b> has $H_0 =$ <b>stationary</b> ($p < 0.05 \\implies$ reject $H_0 \\implies$ non-stationary). <b>ADF</b> has $H_0 =$ <b>non-stationary (unit root)</b> ($p < 0.05 \\implies$ reject $H_0 \\implies$ stationary).<br/>
+• <b>Conclusion for KPSS $p=0.01$</b>: Reject $H_0$; the raw series is <b>non-stationary</b>.<br/>
+• <b>Why not diff blindly</b>: Non-stationarity may stem from <b>changing variance</b> (needs Box-Cox / log) or <b>seasonality</b> (needs seasonal differencing / deseasonalizing), not just linear trend—match the transformation to the root cause.`
           },
           {
             id: 'ma5_3',
-            qEn: '(3) [6 pts] For automated defect classification on $64\\times 64$ product images across 4 defect classes, summarize the standard CNN layer pipeline, name which layers contain trainable parameters, and state the output activation function.',
-            qZh: '(3) [6分] 对 4 分类产品缺陷图像识别，写出 CNN 标准层序列、指出哪些层含可训练参数，以及输出层激活函数。',
-            rubric: `• <b>Pipeline</b>: <code>Convolution → ReLU → Max Pooling → Flattening → Fully Connected (Dense) Layers</code>.<br/>
-• <b>Trainable Parameters</b>: ONLY <b>Convolution (CONV)</b> and <b>Fully Connected (FC)</b> layers have trainable weights (ReLU, MaxPool, and Flatten have zero trainable parameters).<br/>
-• <b>Output Layer</b>: 4 output nodes with <b>Softmax</b> activation (outputs class probabilities summing to 1; pick $\\arg\\max_j p_j$).`
+            qEn: '(3) [6 pts] Given 9 customer records (`RID 1–9`), write out the exact Train/Validation splits for 3-Fold CV and explain why hyperparameter tuning must be separated from final model evaluation. Then briefly state what must be held constant in an online A/B test.',
+            qZh: '(3) [6分] 给定 9 条客户记录（`RID 1–9`），写出 3 折交叉验证的精确训练/验证划分，并解释为何调参与最终评估必须分离；再简述线上 A/B 测试必须保持一致的条件。',
+            rubric: `• <b>3-Fold CV Splits (9 Records)</b>: Fold 1: Val <code>(1,2,3)</code> / Train <code>(4–9)</code>; Fold 2: Val <code>(4,5,6)</code> / Train <code>(1–3,7–9)</code>; Fold 3: Val <code>(7,8,9)</code> / Train <code>(1–6)</code>.<br/>
+• <b>Why Separate Tuning &amp; Final Eval</b>: Using the same validation fold to pick hyperparameters and report final accuracy causes <b>optimistic bias (data leakage)</b>; tune on validation / inner CV, and report final performance on an untouched test / outer fold.<br/>
+• <b>A/B Test Controlled Conditions</b>: Compare Control (A) vs Treatment (B) on the same KPI over the <b>exact same time window, traffic mix, and randomized user assignment</b> (and verify both $p < 0.05$ AND direction/lift $B > A$).`
           }
         ]
       }

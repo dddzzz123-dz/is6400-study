@@ -1461,6 +1461,12 @@ function renderExams() {
   const paper = window.EXAMS_DATA[STATE.examPaper] || window.EXAMS_DATA.sample;
   host.innerHTML = `
     <div class="exam-wrap">
+      ${(paper.badge || paper.intro) ? `
+        <div class="exam-source-banner ${paper.kind === 'unofficial' ? 'is-unofficial' : 'is-official'}">
+          ${paper.badge ? `<div class="esb-badge">${escHtml(paper.badge)}</div>` : ''}
+          ${paper.intro ? `<div class="esb-intro">${paper.intro}</div>` : ''}
+        </div>
+      ` : ''}
       ${paper.problems.map(p => `
         <article class="exam-problem">
           <div class="ep-hdr">
@@ -1477,6 +1483,7 @@ function renderExams() {
             <div class="bi-en lang-en">${fmtRichTerms(p.contextEn)}</div>
             <div class="bi-zh lang-zh">${fmtRichTerms(p.contextZh)}</div>
           </div>
+          ${p.mediaHtml ? `<div class="exam-media">${p.mediaHtml}</div>` : ''}
 
           ${p.subs.map(sq => {
             const draft = STATE.examDrafts[sq.id] || '';

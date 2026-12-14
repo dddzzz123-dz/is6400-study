@@ -1515,6 +1515,37 @@ code.inline-code, p code, li code, td code, div code {
   border-left: 4px solid var(--mac-green);
   font-size: 0.84rem;
 }
+.exam-source-banner {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--black);
+  border-left-width: 5px;
+  background: #F4F7FB;
+}
+.exam-source-banner.is-official {
+  border-left-color: #156E3A;
+  background: #EFF9F2;
+}
+.exam-source-banner.is-unofficial {
+  border-left-color: #C2410C;
+  background: #FFF7ED;
+}
+.esb-badge {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.78rem;
+  margin-bottom: 4px;
+}
+.exam-source-banner.is-official .esb-badge { color: #14532D; }
+.exam-source-banner.is-unofficial .esb-badge { color: #9A3412; }
+.esb-intro { font-size: 0.84rem; line-height: 1.5; }
+.exam-media { margin: 10px 0 12px; }
+.exam-figure { max-width: 660px; margin: 0 auto; }
+.exam-figure img { background: #FFFFFF; }
+body.dark-mode .exam-source-banner.is-official { background: #14261B; border-color: #2E6B46; color: #E2F4E8; }
+body.dark-mode .exam-source-banner.is-official .esb-badge { color: #86EFAC; }
+body.dark-mode .exam-source-banner.is-unofficial { background: #2B1B12; border-color: #9A3412; color: #FDE8D7; }
+body.dark-mode .exam-source-banner.is-unofficial .esb-badge { color: #FDBA74; }
 
 /* ==========================================================================
    MAC OS STICKIES FLOATING NOTE
