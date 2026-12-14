@@ -699,6 +699,14 @@ function renderLectures() {
             </div>
           `).join('')}
           ${sec.formula ? `<div class="atom-formula">${sec.formula}</div>` : ''}
+          ${sec.table ? `
+            <table class="spec-table">
+              <thead><tr>${sec.table.headers.map(h => `<th>${fmtRichTerms(h)}</th>`).join('')}</tr></thead>
+              <tbody>
+                ${sec.table.rows.map(r => `<tr>${r.map(cell => `<td>${fmtRichTerms(cell)}</td>`).join('')}</tr>`).join('')}
+              </tbody>
+            </table>
+          ` : ''}
           ${(sec.worked ? (Array.isArray(sec.worked) ? sec.worked : [sec.worked]) : []).map(we => `
             <div class="worked-box">
               <div class="worked-hdr">
@@ -737,14 +745,6 @@ function renderLectures() {
               ` : ''}
             </div>
           `).join('')}
-          ${sec.table ? `
-            <table class="spec-table">
-              <thead><tr>${sec.table.headers.map(h => `<th>${fmtRichTerms(h)}</th>`).join('')}</tr></thead>
-              <tbody>
-                ${sec.table.rows.map(r => `<tr>${r.map(cell => `<td>${fmtRichTerms(cell)}</td>`).join('')}</tr>`).join('')}
-              </tbody>
-            </table>
-          ` : ''}
           ${sec.code ? `
             <div class="atom-code-wrap" style="margin-top:8px;">
               <button class="copy-code-btn" onclick="copyCodeText(this, '${encodeURIComponent(sec.code)}')">复制</button>
