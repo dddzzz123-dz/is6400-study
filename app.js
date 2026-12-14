@@ -713,6 +713,15 @@ function renderLectures() {
                 <span class="worked-badge"><span class="lang-zh">手算步骤</span><span class="lang-en lang-zh"> · </span><span class="lang-en">Worked Example</span></span>
                 <span><span class="lang-zh">${escWithTerms(we.titleZh)}</span><span class="lang-zh lang-en"> · </span><span class="lang-en">${escWithTerms(we.titleEn)}</span></span>
               </div>
+              ${we.img ? `
+                <div class="we-slide-fig">
+                  <img src="${escHtml(we.img)}" alt="${escHtml(we.imgCaption || we.titleZh || '')}" loading="lazy" onclick="window.open('${escHtml(we.img)}','_blank','noopener')" title="点击新窗口放大查看原版 PPT 截图" />
+                  <div class="we-slide-cap">
+                    <span>${escHtml(we.imgCaption || '官方原版 PPT 截图（点击放大）')}</span>
+                    ${we.imgSlide ? `<button class="mac-bevel-btn xs" onclick="openSlideAt(${we.imgSlide})">定位原 PDF #${we.imgSlide}</button>` : ''}
+                  </div>
+                </div>
+              ` : ''}
               ${(we.givenZh || we.givenEn) ? `
                 <div class="worked-given">
                   ${we.givenZh ? `<div class="lang-zh"><span class="worked-given-tag">已知：</span>${fmtRichTerms(we.givenZh)}</div>` : ''}

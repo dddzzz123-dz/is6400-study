@@ -996,6 +996,34 @@ html[data-lang="en"] .hc-subtitle {
   color: #1D441A;
 }
 .worked-res strong { color: #164014; }
+.we-slide-fig {
+  padding: 10px 12px 8px;
+  background: #F7F5EE;
+  border-bottom: 1px dashed #D7CCB0;
+  text-align: center;
+}
+.we-slide-fig img {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid #B8B2A0;
+  background: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  cursor: zoom-in;
+}
+.we-slide-cap {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--ink-dim);
+}
 
 .atom-code-wrap {
   position: relative;
@@ -1894,6 +1922,13 @@ html[data-theme="dark"] .worked-res {
   color: #BFE6C2;
 }
 html[data-theme="dark"] .worked-res strong { color: #8CE092; }
+html[data-theme="dark"] .we-slide-fig {
+  background: #1B1E28;
+  border-bottom-color: #3C382B;
+}
+html[data-theme="dark"] .we-slide-fig img {
+  border-color: #4A5060;
+}
 html[data-theme="dark"] .pitfall-box {
   background: #2C2614;
   border-color: #7A6320;

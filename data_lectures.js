@@ -533,106 +533,103 @@ window.LECTURES_DATA = [
         "code": "from sklearn.feature_selection import SelectKBest, f_classif, SequentialFeatureSelector, RFE\nsel1 = SelectKBest(f_classif, k=2).fit(X_tr, y_tr)\nprint(X_tr.columns[sel1.get_support()])\nsfs = SequentialFeatureSelector(knn, n_features_to_select=2, direction='forward', cv=5).fit(X_tr, y_tr)\nrfe = RFE(estimator=dt, n_features_to_select=3).fit(X_tr, y_tr)"
       },
       {
-        "titleEn": "2. Node Impurity Measures: Gini Index vs. Entropy (Information Gain)",
-        "titleZh": "2. 节点不纯度度量：Gini 指数 vs. 信息熵与信息增益（双算例）",
-        "slide": 32,
+        "titleEn": "2. Node Impurity Measures: Gini Index vs. Entropy (Official PPT Slides & Steps)",
+        "titleZh": "2. 节点不纯度度量：Gini 指数 vs. 信息熵与信息增益（PPT 原图+手算）",
+        "slide": 38,
         "paragraphs": [
           {
-            "en": "Think of a **Node** as a box holding records before or after a split. In exams and slides (Slide 38 & 44), splits are given as a **Class × Node count table** (see below): **read each column vertically as one child node**—the column sum is that child's record count $n_i$, and each cell divided by its column sum is the class probability $p(j\\mid t_i)$.",
-            "zh": "**先搞懂什么是「节点」**：把每个节点想象成一个**装样本的盒子**。分裂前，大盒子（父节点）里混着不同类别的样本；按某个特征条件切一刀后，样本被分进两个小盒子（子节点）。**课件（Slide 38、44）与考试几乎都用下面的「类别 × 节点」频数表给题**——看表口诀：**竖着看一列 = 一个节点盒子**，每列数字相加就是该节点样本数 $n_i$，格子里数字除以本列合计就是概率 $p(j\\mid t_i)$！"
-          },
-          {
-            "en": "Greedy splitting prefers splits producing purer child boxes. **Gini Index** (CART / SLIQ / SPRINT): $0.0$ = completely pure box; max $= 1 - 1/n_c$ ($0.50$ for 50/50 2-class) — choose the split with the **lowest** weighted $\\text{Gini}_{\\text{split}}$. **Entropy & Information Gain** (ID3 / C4.5): $0.0$ = pure; max $= \\log_2 n_c$ ($1.0$ bit for 50/50 2-class) — choose the split with the **highest** Information Gain.",
-            "zh": "决策树挑特征的标准是「分完后的小盒子越纯越好」。**Gini 指数（CART/SLIQ/SPRINT）**：盒子全装同一类时为 `0`（最纯），二分类对半混装最大为 `0.5`——选加权 $\\text{Gini}_{\\text{split}}$ **最小**的分裂。**信息熵与信息增益（ID3/C4.5）**：纯盒子为 `0`，二分类对半混装最大为 `1 bit`——选 **Information Gain 最大**的分裂（计算器换底：$\\log_2 p = \\ln p / \\ln 2$）。"
+            "en": "Greedy tree splitting chooses the feature test that produces the purest child partitions. **Gini Index** (CART / SLIQ / SPRINT): $0.0$ = completely pure node; max $= 1 - 1/n_c$ ($0.50$ for a balanced 2-class node) — pick the split with the **lowest** weighted $\\text{Gini}_{\\text{split}}$. **Entropy & Information Gain** (ID3 / C4.5): $0.0$ = pure; max $= \\log_2 n_c$ ($1.0$ bit for balanced 2-class) — pick the split with the **highest** Information Gain.",
+            "zh": "决策树每次分裂都会挑选「让子节点最纯净」的特征条件。**Gini 指数（CART / SLIQ / SPRINT 使用）**：纯节点为 `0`，二分类 50/50 最杂乱为 `0.5`——选加权 $\\text{Gini}_{\\text{split}}$ **最小**的分裂。**信息熵与信息增益（ID3 / C4.5 使用）**：纯节点为 `0`，二分类 50/50 最大为 `1 bit`——选 **Information Gain 最大**的分裂。下面三道例题**全部直接取自老师 W04 原版 PPT（附原图截图）**："
           }
         ],
         "formula": "$$\\begin{aligned}\n\\text{Gini}(t) &= 1 - \\sum_j p(j\\mid t)^2, & \\text{Gini}_{\\text{split}} &= \\sum_{i=1}^k \\frac{n_i}{n}\\text{Gini}(t_i) \\\\\nH(t) &= -\\sum_j p(j\\mid t)\\log_2 p(j\\mid t), & \\text{Gain} &= H(p) - \\sum_{i=1}^k \\frac{n_i}{n}H(t_i)\n\\end{aligned}$$",
-        "pitfall": "看表铁律：**竖着看一列 = 一个节点盒子**！每列相加得该节点样本数 $n_i$，格内数字除以 $n_i$ 得概率 $p(j\\mid t_i)$。最后千万别忘了乘以每个盒子的样本权重 $n_i/n$（盒子越大，权重越重）！",
+        "pitfall": "对照 PPT 原图记住口诀：**一列 = 一个节点**（如 `N1` 列合计 $5+1=6$，`Set 1` 列合计 $50+10=60$）；格子里数字除以本列合计就是概率 $p(j\\mid t)$；最后千万别忘乘以每个子节点的样本权重 $n_i/n$！",
         "worked": [
           {
-            "titleZh": "Gini 指数手算（直接照上面 Slide 44 课堂原题表格算！）",
-            "titleEn": "Gini Index Hand-Calc (Directly From Slide 44 Iris Table Above)",
-            "givenZh": "如上表：150 朵鸢尾花（父节点含 50 朵 Setosa、100 朵 Non-Setosa），按花萼长度 `Sepal length` 分进左盒子 `Set 1`（50 朵 Setosa、10 朵 Non-Setosa，共 60 朵）与右盒子 `Set 2`（0 朵 Setosa、90 朵 Non-Setosa，共 90 朵）。",
-            "givenEn": "From the table above: 150 Iris flowers (50 Setosa, 100 Non-Setosa) are split by `Sepal length` into Set 1 (50 Setosa, 10 Non-Setosa; $n_1=60$) and Set 2 (0 Setosa, 90 Non-Setosa; $n_2=90$).",
+            "titleZh": "PPT Slide 38 原题：二元分裂计算 Gini 指数（B? Yes / No）",
+            "titleEn": "Official Slide 38: Binary Split Gini Index (B? Yes / No)",
+            "img": "resources/slide_imgs/w04_p38_gini_binary.png",
+            "imgCaption": "W04 官方 PPT 第 38 页原图：父节点 Parent (C1=7, C2=5) 按 B? 拆成 Node N1 与 Node N2",
+            "imgSlide": 38,
+            "givenZh": "直接看上方 PPT 原图：右边 `Parent` 表有 **12 条样本**（C1=7，C2=5）；按条件 `B?` 拆成 `Node N1`（`Yes`，C1=5、C2=1，共 6 条）和 `Node N2`（`No`，C1=2、C2=4，共 6 条）。",
+            "givenEn": "From Slide 38 above: `Parent` has **12 records** (C1=7, C2=5), split by `B?` into `Node N1` (`Yes`: C1=5, C2=1; $n_1=6$) and `Node N2` (`No`: C1=2, C2=4; $n_2=6$).",
             "steps": [
               {
-                "zh": "【可选对照】先看分裂前「父节点」列（共 150 朵：Setosa 占 50/150，Non-Setosa 占 100/150）",
-                "en": "Compute Parent Gini from the Parent column (50/150 vs 100/150)",
-                "math": "$$\\text{Gini}(\\text{Parent}) = 1 - \\left(\\frac{50}{150}\\right)^2 - \\left(\\frac{100}{150}\\right)^2 = 1 - \\frac{1}{9} - \\frac{4}{9} = \\frac{4}{9} \\approx 0.444$$"
+                "zh": "算分裂前父节点 `Parent` 的 Gini（总计 $7+5=12$ 条）",
+                "en": "Compute Parent Gini (7/12 vs 5/12)",
+                "math": "$$\\text{Gini}(\\text{Parent}) = 1 - \\left(\\frac{7}{12}\\right)^2 - \\left(\\frac{5}{12}\\right)^2 = 1 - \\frac{49+25}{144} = 0.486$$"
               },
               {
-                "zh": "竖着看「Set 1」列（共 60 朵：50 朵 Setosa 占 50/60，10 朵 Non-Setosa 占 10/60）",
-                "en": "Compute Child Set 1 Gini from the Set 1 column (n1 = 60)",
+                "zh": "分别算左子节点 `N1`（总计 $5+1=6$ 条）与右子节点 `N2`（总计 $2+4=6$ 条）的 Gini",
+                "en": "Compute child Gini for N1 (n1=6) and N2 (n2=6)",
+                "math": "$$\\begin{aligned}\\text{Gini}(N_1) &= 1 - \\left(\\frac{5}{6}\\right)^2 - \\left(\\frac{1}{6}\\right)^2 = 0.278 \\\\ \\text{Gini}(N_2) &= 1 - \\left(\\frac{2}{6}\\right)^2 - \\left(\\frac{4}{6}\\right)^2 = 0.444\\end{aligned}$$"
+              },
+              {
+                "zh": "按各子节点占父节点样本比例（$6/12$ 和 $6/12$）加权平均，得 `Gini(Children)`",
+                "en": "Weight each child by its sample share (6/12 and 6/12)",
+                "math": "$$\\text{Gini}(\\text{Children}) = \\frac{6}{12} \\times 0.278 + \\frac{6}{12} \\times 0.444 = 0.361$$"
+              }
+            ],
+            "resultZh": "分裂后加权 Gini 从 $0.486$ 降到 **$0.361$**（和上方 PPT 原图结果完全一致；CART 选加权 Gini **最小**的分裂）。",
+            "resultEn": "Weighted Gini drops from $0.486$ to **$0.361$** (matches Slide 38 exactly; CART picks the **lowest** weighted Gini)."
+          },
+          {
+            "titleZh": "PPT Slide 44 课堂 Quiz 原题：Iris 按花萼长度一刀切出 Set 1 / Set 2",
+            "titleEn": "Official Slide 44 In-Class Quiz: Iris Sepal Length Split (Set 1 vs Set 2)",
+            "img": "resources/slide_imgs/w04_p44_gini_quiz.png",
+            "imgCaption": "W04 官方 PPT 第 44 页原图：散点图绿色横线直接把 150 朵鸢尾花切成 Set 1 与 Set 2",
+            "imgSlide": 44,
+            "givenZh": "看上方散点图与右侧原表：水平切线把 150 朵花分成下方的 **`Set 1`**（Setosa=50、Non-Setosa=10，共 $n_1=60$）和上方的 **`Set 2`**（Setosa=0、Non-Setosa=90，共 $n_2=90$）。",
+            "givenEn": "From Slide 44 above: the horizontal cut splits 150 Iris records into `Set 1` (Setosa=50, Non-Setosa=10; $n_1=60$) and `Set 2` (Setosa=0, Non-Setosa=90; $n_2=90$).",
+            "steps": [
+              {
+                "zh": "算 `Set 1` 的 Gini（本列合计 $50+10=60$ 朵）",
+                "en": "Compute Gini(Set 1) with n1 = 60",
                 "math": "$$\\text{Gini}(\\text{Set 1}) = 1 - \\left(\\frac{50}{60}\\right)^2 - \\left(\\frac{10}{60}\\right)^2 = 1 - \\frac{25}{36} - \\frac{1}{36} = \\frac{10}{36} \\approx 0.278$$"
               },
               {
-                "zh": "竖着看「Set 2」列（共 90 朵：0 朵 Setosa，90 朵全是 Non-Setosa → 纯盒子！）",
-                "en": "Compute Child Set 2 Gini from the Set 2 column (n2 = 90, pure!)",
+                "zh": "算 `Set 2` 的 Gini（本列合计 $0+90=90$ 朵，全是 Non-Setosa 纯节点！）",
+                "en": "Compute Gini(Set 2) with n2 = 90 (pure node!)",
                 "math": "$$\\text{Gini}(\\text{Set 2}) = 1 - \\left(\\frac{0}{90}\\right)^2 - \\left(\\frac{90}{90}\\right)^2 = 1 - 0 - 1 = 0$$"
               },
               {
-                "zh": "按两个小盒子的样本占比（60/150 和 90/150）做加权平均，得分裂后总 Gini",
-                "en": "Weight each child Gini by its sample share (60/150 and 90/150)",
-                "math": "$$\\text{Gini}_{\\text{split}} = \\frac{60}{150} \\times 0.278 + \\frac{90}{150} \\times 0 = \\frac{2}{5} \\times \\frac{10}{36} = \\frac{1}{9} \\approx 0.111$$"
+                "zh": "按两个集合的样本占比（$60/150$ 与 $90/150$）加权求和",
+                "en": "Compute weighted Gini_split",
+                "math": "$$\\text{Gini}_{\\text{split}} = \\frac{60}{150} \\times 0.278 + \\frac{90}{150} \\times 0 = \\frac{1}{9} \\approx 0.111$$"
               }
             ],
-            "resultZh": "分裂后不纯度从父节点 $0.444$ 大幅降到 **$\\text{Gini}_{\\text{split}} = 0.111$**（CART 对比多个候选特征时，选 $\\text{Gini}_{\\text{split}}$ **最小**的那个！）。",
-            "resultEn": "Impurity drops sharply from $0.444$ to **$\\text{Gini}_{\\text{split}} = 0.111$** (CART chooses the split with the **lowest** $\\text{Gini}_{\\text{split}}$!)."
+            "resultZh": "该切分的加权不纯度 **$\\text{Gini}_{\\text{split}} = 0.111$**（`Set 2` 完全纯净拉低了整体不纯度）。",
+            "resultEn": "Weighted split impurity **$\\text{Gini}_{\\text{split}} = 0.111$** (`Set 2` is completely pure with Gini = 0)."
           },
           {
-            "titleZh": "信息熵与信息增益手算（10 位贷款客户业务案例 · ID3 / C4.5）",
-            "titleEn": "Entropy & Information Gain Hand-Calc (10 Loan Applicants · ID3 / C4.5)",
-            "givenZh": "10 位贷款申请人（父节点：**5 位批准、5 位拒绝**），按特征「有无稳定工作？」分成两个盒子：**左盒子（有工作，共 5 人）**含 4 位批准、1 位拒绝；**右盒子（无工作，共 5 人）**含 1 位批准、4 位拒绝。",
-            "givenEn": "10 loan applicants (Parent: **5 Approved, 5 Rejected**) are split by `Has Stable Job?` into **Left box (Yes, $n_1=5$)**: 4 Approved, 1 Rejected; and **Right box (No, $n_2=5$)**: 1 Approved, 4 Rejected.",
+            "titleZh": "PPT Slide 41 原题：单节点信息熵 + 用 Slide 38 同款分裂算 Information Gain",
+            "titleEn": "Official Slide 41 Entropy + Information Gain on Slide 38 Split",
+            "img": "resources/slide_imgs/w04_p41_entropy.png",
+            "imgCaption": "W04 官方 PPT 第 41 页原图：单节点 (0,6) / (1,5) / (2,4) 的信息熵计算",
+            "imgSlide": 41,
+            "givenZh": "上方 Slide 41 已经直接算出了 3 种 6 样本节点的熵：`(0,6) → 0`、`(1,5) → 0.65`、`(2,4) → 0.92`。现在把它们直接套回 Slide 38 的同一分裂：`Parent(C1=7, C2=5)` $\\to$ `N1(5, 1)` 与 `N2(2, 4)`！",
+            "givenEn": "Slide 41 above gives single-node entropies for size-6 nodes: `(0,6) -> 0`, `(1,5) -> 0.65`, `(2,4) -> 0.92`. Apply them directly to Slide 38's exact split: `Parent(7,5)` $\\to$ `N1(5,1)` and `N2(2,4)`.",
             "steps": [
               {
-                "zh": "算父节点信息熵（5 批准、5 拒绝，各占 5/10 = 0.5，不确定性最大）",
-                "en": "Compute Parent Entropy (50/50 split -> maximum uncertainty = 1.0)",
-                "math": "$$H(\\text{Parent}) = -0.5\\log_2(0.5) - 0.5\\log_2(0.5) = 1.000$$"
+                "zh": "算父节点 `Parent(7, 5)` 的信息熵（计算器换底：$\\log_2 x = \\ln x / \\ln 2$）",
+                "en": "Compute Parent Entropy (7/12 vs 5/12 using ln x / ln 2)",
+                "math": "$$H(\\text{Parent}) = -\\frac{7}{12}\\log_2\\!\\left(\\frac{7}{12}\\right) - \\frac{5}{12}\\log_2\\!\\left(\\frac{5}{12}\\right) = 0.454 + 0.526 = 0.980$$"
               },
               {
-                "zh": "算左右子盒子信息熵（各有 4/5 = 0.8 与 1/5 = 0.2；计算器用换底公式 $\\log_2 x = \\frac{\\ln x}{\\ln 2}$）",
-                "en": "Compute Left & Right child Entropies (80/20 split using $\\ln x / \\ln 2$)",
-                "math": "$$H(\\text{Left}) = -0.8\\frac{\\ln 0.8}{\\ln 2} - 0.2\\frac{\\ln 0.2}{\\ln 2} = 0.258 + 0.464 = 0.722 = H(\\text{Right})$$"
+                "zh": "直接复用上方 Slide 41 的子节点熵：`N1(5, 1)` 与 `N2(2, 4)`",
+                "en": "Read child Entropies directly from Slide 41 above",
+                "math": "$$H(N_1) = 0.650, \\qquad H(N_2) = 0.918 \\approx 0.92$$"
               },
               {
-                "zh": "父节点熵减去两个子盒子的加权平均熵（各占 5/10），得信息增益 Gain",
-                "en": "Subtract weighted child entropy from Parent entropy to get Information Gain",
-                "math": "$$\\text{Gain} = 1.000 - \\left(\\frac{5}{10}\\times 0.722 + \\frac{5}{10}\\times 0.722\\right) = 1.000 - 0.722 = 0.278$$"
+                "zh": "父节点熵减去子节点加权平均熵，得信息增益 `GAIN`",
+                "en": "Subtract weighted child entropy from Parent entropy",
+                "math": "$$\\text{GAIN}_{\\text{split}} = 0.980 - \\left(\\frac{6}{12}\\times 0.650 + \\frac{6}{12}\\times 0.918\\right) = 0.980 - 0.784 = 0.196$$"
               }
             ],
-            "resultZh": "信息增益 **$\\text{Gain} = 0.278$**（对比多个候选特征时，ID3 / C4.5 选 **Gain 最大**的特征做分裂！）。",
-            "resultEn": "Information Gain **$= 0.278$** (ID3 / C4.5 chooses the split with the **highest** Information Gain!)."
+            "resultZh": "信息增益 **$\\text{GAIN}_{\\text{split}} = 0.196$**（ID3 / C4.5 选 **GAIN 最大**的特征；记住 $0\\log_2 0 = 0$）。",
+            "resultEn": "Information Gain **$= 0.196$** (ID3 / C4.5 chooses the split with the **highest** GAIN; remember $0\\log_2 0 = 0$)."
           }
-        ],
-        "table": {
-          "headers": [
-            "类别 Class",
-            "分裂前 · 父节点 Parent ($n = 150$)",
-            "子节点 Set 1（左盒子，$n_1 = 60$）",
-            "子节点 Set 2（右盒子，$n_2 = 90$）"
-          ],
-          "rows": [
-            [
-              "**Setosa**（山鸢尾）",
-              "50",
-              "50",
-              "0"
-            ],
-            [
-              "**Non-Setosa**（非山鸢尾）",
-              "100",
-              "10",
-              "90"
-            ],
-            [
-              "**本列小计 Total ($n_i$)**",
-              "**150**",
-              "**60**（占比 $60/150$）",
-              "**90**（占比 $90/150$）"
-            ]
-          ]
-        }
+        ]
       },
       {
         "titleEn": "3. Feature Selection vs. Feature Reduction & PCA Mathematical Steps",
