@@ -69,7 +69,7 @@ mae = mean_absolute_error(y_val, model.predict(X_val))`,
     id: 'Q05', week: 'W03', type: 'mcq',
     source: 'W03 PPT P.8 · 作业 Q1', slideWeek: 'W03', slidePage: 8,
     stemEn: 'What are the attribute types of `(zip_code, cancellation_policy, temperature_Celsius, transaction_amount_HKD)` respectively?',
-    stemZh: '`邮政编码、取消政策(flex<mod<strict)、摄氏温度、交易金额(HKD)` 依次属于什么属性类型？',
+    stemZh: '`邮政编码、取消政策(flex < mod < strict)、摄氏温度、交易金额(HKD)` 依次属于什么属性类型？',
     options: [
       'Nominal, Ordinal, Interval, Ratio',
       'Ratio, Nominal, Interval, Ratio',

@@ -116,7 +116,7 @@ function fmtRich(s) {
   if (!s) return '';
   return String(s)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+    .replace(/`([^`]+)`/g, (_, c) => `<code class="inline-code">${c.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code>`);
 }
 
 let _glossaryRegex = null;
@@ -444,6 +444,7 @@ function jumpToChapterDrills(weekCode) {
   STATE.drillFilter.week = weekCode;
   STATE.drillFilter.type = 'all';
   STATE.currentDrillIdx = 0;
+  saveState();
   const sel = document.getElementById('drill-week-sel');
   if (sel) sel.value = weekCode;
   document.querySelectorAll('#drill-type-bar .mac-bevel-btn').forEach(b => {
@@ -1112,11 +1113,25 @@ function updateGlobalDrillBadge() {
 
 function renderDrills() {
   updateGlobalDrillBadge();
+  // Always keep dropdown & type buttons synced with persisted STATE.drillFilter
+  const weekSel = document.getElementById('drill-week-sel');
+  if (weekSel && weekSel.value !== (STATE.drillFilter.week || 'all')) {
+    weekSel.value = STATE.drillFilter.week || 'all';
+  }
+  document.querySelectorAll('#drill-type-bar .mac-bevel-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.dtype === (STATE.drillFilter.type || 'all'));
+  });
   const matrix = document.getElementById('drill-matrix');
   const stage = document.getElementById('drill-stage');
   if (!matrix || !stage) return;
 
   const list = getFilteredDrills();
+  const listTitle = document.querySelector('#pane-drills .matrix-hdr span');
+  if (listTitle) {
+    listTitle.innerHTML = (STATE.drillFilter.week && STATE.drillFilter.week !== 'all')
+      ? `题卡 (${STATE.drillFilter.week}) <button class="mac-bevel-btn xs" style="margin-left:4px;" onclick="setDrillFilter('week','all')">看全部 32 题</button>`
+      : `题卡列表 (${list.length})`;
+  }
   if (!list.length) {
     matrix.innerHTML = '';
     stage.innerHTML = `<div class="q-card"><p>当前筛选下暂无题目。</p></div>`;
