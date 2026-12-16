@@ -3120,9 +3120,11 @@ document.addEventListener('keydown', e => {
 
 let _countdownTimer = null;
 function initApp() {
-  updateExamCountdown();
-  if (_countdownTimer) clearInterval(_countdownTimer);
-  _countdownTimer = setInterval(updateExamCountdown, 1000);
+  if (document.getElementById('exam-countdown')) {
+    updateExamCountdown();
+    if (_countdownTimer) clearInterval(_countdownTimer);
+    _countdownTimer = setInterval(updateExamCountdown, 1000);
+  }
   applyAppearance();
   updateGlobalDrillBadge();
   if (window.innerWidth < 1100 && !localStorage.getItem(STORAGE_KEY)) {

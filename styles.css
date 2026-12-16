@@ -184,7 +184,39 @@ html[data-lang="zh"] .lang-en { display: none !important; }
   color: var(--mac-red);
   border-color: var(--mac-red);
 }
+.mm-star-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-sys);
+  font-weight: 700;
+  font-size: 0.74rem;
+  background: var(--mac-yellow);
+  color: var(--black);
+  border: 1px solid var(--black);
+  box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #C5B358;
+  padding: 1px 8px;
+  margin-left: 3px;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mm-star-btn:hover {
+  background: #FFE566;
+}
+.mm-star-btn:active {
+  box-shadow: inset 1px 1px 0 #A8943A, inset -1px -1px 0 #FFFFFF;
+}
+.mm-star-ico {
+  color: #B45309;
+  font-size: 0.82rem;
+  line-height: 1;
+}
+.mm-star-short { display: none; }
+.mp-item { text-decoration: none; }
 @media (max-width: 1260px) {
+  .mm-star-text { display: none; }
+  .mm-star-short { display: inline; }
   .mm-cd-date { display: none; }
   .mm-desktop-only { display: none !important; }
   .mm-item { padding: 0 8px; font-size: 0.8rem; }
@@ -1736,6 +1768,18 @@ html[data-theme="dark"] .mm-item,
 html[data-theme="dark"] .mac-win-title,
 html[data-theme="dark"] .tb-crumb {
   color: var(--ink);
+}
+html[data-theme="dark"] .mm-star-btn {
+  background: #2C2614;
+  color: #FFE48A;
+  border-color: #7A6320;
+  box-shadow: inset 1px 1px 0 #4A3E1D, inset -1px -1px 0 #1A160B;
+}
+html[data-theme="dark"] .mm-star-btn:hover {
+  background: #3B3219;
+}
+html[data-theme="dark"] .mm-star-ico {
+  color: #FBBF24;
 }
 html[data-theme="dark"] .mm-countdown {
   background: #2C2614;
